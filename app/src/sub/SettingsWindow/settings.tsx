@@ -349,7 +349,12 @@ export const categories = {
       "macEnableControlToCut",
       "enableCtrlWheelRotateStructure",
     ],
-    touchpad: ["enableWindowsTouchPad", "macTrackpadAndMouseWheelDifference", "macTrackpadScaleSensitivity"],
+    touchpad: [
+      "enableWindowsTouchPad",
+      "windowsWheelDeviceMode",
+      "macTrackpadAndMouseWheelDifference",
+      "macTrackpadScaleSensitivity",
+    ],
     pen: ["hideCursorInPenMode", "penPressureCurve"],
     cameraMove: ["moveAmplitude", "moveFriction"],
     cameraZoom: [
