@@ -197,6 +197,11 @@ export class SectionInOutManager {
             edge.associationList[i] = textNode;
           }
         }
+        for (let i = 0; i < edge.excludedAssociationList.length; i++) {
+          if (edge.excludedAssociationList[i].uuid === section.uuid) {
+            edge.excludedAssociationList[i] = textNode;
+          }
+        }
       }
     }
 

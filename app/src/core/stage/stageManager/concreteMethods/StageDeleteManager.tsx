@@ -203,6 +203,10 @@ export class DeleteManager {
           visitedAssociations.add(edge.uuid);
         }
       } else if (edge instanceof MultiTargetUndirectedEdge) {
+        const excludedIndex = edge.excludedAssociationList.findIndex((node) => node.uuid === entity.uuid);
+        if (excludedIndex >= 0) {
+          edge.excludedAssociationList.splice(excludedIndex, 1);
+        }
         if (edge.associationList.includes(entity) && visitedAssociations.has(edge.uuid) === false) {
           prepareDeleteAssociation.push(edge);
           visitedAssociations.add(edge.uuid);

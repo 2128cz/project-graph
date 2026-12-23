@@ -1105,6 +1105,28 @@ export class StageManager {
     }
   }
 
+  /**
+   * 切换选中多端连线与选中节点之间的排除状态
+   * @returns 实际发生变化的节点数量
+   */
+  toggleSelectedMTUEdgeExclusion(): number {
+    const selectedMTUEdges = this.getSelectedAssociations().filter(
+      (association): association is MultiTargetUndirectedEdge => association instanceof MultiTargetUndirectedEdge,
+    );
+    const selectedNodes = this.getSelectedEntities().filter(
+      (entity): entity is ConnectableEntity => entity instanceof ConnectableEntity,
+    );
+    let changedCount = 0;
+    for (const edge of selectedMTUEdges) {
+      for (const node of selectedNodes) {
+        if (edge.toggleExcludedAssociation(node)) {
+          changedCount++;
+        }
+      }
+    }
+    return changedCount;
+  }
+
   addSelectedCREdgeControlPoint() {
     const selectedCREdge = this.getSelectedAssociations().filter((edge) => edge instanceof CubicCatmullRomSplineEdge);
     for (const edge of selectedCREdge) {

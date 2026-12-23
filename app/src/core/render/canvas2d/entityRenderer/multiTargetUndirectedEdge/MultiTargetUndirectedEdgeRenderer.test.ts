@@ -46,4 +46,28 @@ describe("zoomed-out enclosure strokes", () => {
       }
     }
   });
+
+  it("renders excluded nodes with dashed connections in circle mode", () => {
+    const circle = vi.fn();
+    const dashed = vi.fn();
+    const renderer = new MultiTargetUndirectedEdgeRenderer({
+      camera: { currentScale: 1 },
+      canvas: { ctx: { setLineDash: vi.fn() } },
+      renderer: { transformWorld2View: (point: Vector) => point },
+      shapeRenderer: { renderCircle: circle },
+      curveRenderer: { renderDashedLine: dashed },
+    } as unknown as Project);
+    const rect = new Rectangle(new Vector(0, 0), new Vector(40, 30));
+    renderer.render({
+      renderType: "circle",
+      lineType: "solid",
+      text: "",
+      padding: 10,
+      color: Color.White,
+      associationList: [0, 100].map(() => ({ collisionBox: { getRectangle: () => rect } })),
+      excludedAssociationList: [{ collisionBox: { getRectangle: () => rect } }],
+    } as unknown as MultiTargetUndirectedEdge);
+    expect(circle).toHaveBeenCalled();
+    expect(dashed).toHaveBeenCalled();
+  });
 });
