@@ -163,6 +163,7 @@ contextMenu:
   mtuEdgeArrowInner: 箭头内向
   mtuEdgeArrowNone: 关闭箭头显示
   switchMTUEdgeRenderType: 切换渲染形态
+  toggleMTUEdgeExclusion: 切换排除状态
   convertToDirectedEdge: 转换为有向边
   editUrlNodeLink: 编辑URL节点的链接
   confirm: 确定
@@ -1605,6 +1606,12 @@ keyBinds:
     title: 选中的实体之间创建无向连线
     description: |
       按下后，选中的两个或者多个实体之间会创建一条无向连线
+  toggleMTUEdgeExclusion:
+    title: 切换多端连线的排除状态
+    description: |
+      选中一个多端连线（凸包、放射线或圆形）以及若干节点后按下
+      会将节点在“包含”和“排除”之间切换
+      排除的节点不会被凸包括住，凸包边界会沿其最内边缘向内凹进绕开
   packEntityToSection:
     title: 将选中的实体打包到分组框中
     description: |

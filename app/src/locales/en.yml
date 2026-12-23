@@ -1272,6 +1272,7 @@ contextMenu:
   mtuEdgeArrowInner: Arrow Pointing Inward
   mtuEdgeArrowNone: Disable Arrow Display
   switchMTUEdgeRenderType: Switch Render Type
+  toggleMTUEdgeExclusion: Toggle Exclusion
   convertToDirectedEdge: Convert to Directed Edge
   editUrlNodeLink: Edit URL Node Link
   confirm: OK
@@ -1557,6 +1558,12 @@ keyBinds:
       For example, if it was A -> B, it will become B -> A.
       This feature is useful for quickly creating a node connected to multiple nodes.
       Since connections can currently only be made one-to-many.
+  toggleMTUEdgeExclusion:
+    title: Toggle Multi-Target Edge Exclusion
+    description: |
+      Select a multi-target edge (convex hull, radial lines or circle) and some nodes, then press this shortcut
+      to toggle each node between included and excluded
+      Excluded nodes are not enclosed by the hull, and the hull boundary cuts inward along their innermost edges to avoid them
   setSelectedEdgesToDashed:
     title: Set Selected Edges to Dashed
     description: |

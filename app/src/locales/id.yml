@@ -151,6 +151,7 @@ contextMenu:
   mtuEdgeArrowInner: Panah Masuk
   mtuEdgeArrowNone: Matikan Tampilan Panah
   switchMTUEdgeRenderType: Alihkan Jenis Render
+  toggleMTUEdgeExclusion: Alihkan Status Pengecualian
   convertToDirectedEdge: Konversi ke Garis Berarah
   editUrlNodeLink: Edit Tautan Node URL
   confirm: OK
@@ -1899,6 +1900,12 @@ keyBinds:
     title: Buat Garis Tak Berarah antar Entitas yang Dipilih
     description: |
       Setelah ditekan, akan dibuat garis tak berarah antara dua atau lebih entitas yang dipilih
+  toggleMTUEdgeExclusion:
+    title: Alihkan Pengecualian Garis Multi-Target
+    description: |
+      Pilih garis multi-target (convex hull, garis radial, atau lingkaran) dan beberapa node lalu tekan
+      untuk mengalihkan setiap node antara disertakan dan dikecualikan
+      Node yang dikecualikan tidak dibungkus oleh convex hull, dan batas hull akan masuk ke dalam mengikuti tepi terdalamnya
   packEntityToSection:
     title: Kemas Entitas yang Dipilih ke dalam Kotak Section
     description: |

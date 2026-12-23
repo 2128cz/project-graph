@@ -200,6 +200,7 @@ contextMenu:
   mtuEdgeArrowInner: 箭頭內向
   mtuEdgeArrowNone: 關閉箭頭顯示
   switchMTUEdgeRenderType: 切換渲染形態
+  toggleMTUEdgeExclusion: 切換排除狀態
   convertToDirectedEdge: 轉換為有向邊
   editUrlNodeLink: 編輯URL節點的連結
   confirm: 確定
@@ -1840,6 +1841,12 @@ keyBinds:
   createUndirectedEdgeFromEntities:
     title: 選取的實體之間建立無向連線
     description: 按下後，選取的兩個或多個實體之間會建立一條無向連線
+  toggleMTUEdgeExclusion:
+    title: 切換多端連線的排除狀態
+    description: |
+      選取一個多端連線（凸包、放射線或圓形）以及若干節點後按下
+      會將節點在「包含」和「排除」之間切換
+      排除的節點不會被凸包框住，凸包邊界會沿其最內邊緣向內凹進繞開
   packEntityToSection:
     title: 將選取的實體打包到分组框中
     description: 按下後，選取的實體會自動包裹到新 分组框中
