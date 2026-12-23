@@ -89,6 +89,7 @@ import { ImageNode } from "@/core/stage/stageObject/entity/ImageNode";
 import { SvgNode } from "@/core/stage/stageObject/entity/SvgNode";
 import { CollaborationService } from "./CollaborationService";
 import type { JoinRoomResponse } from "./CollabProtocol";
+import { setActiveCollabHttpBase } from "./CollabTransport";
 import { stageArrayToMap } from "./stageMap";
 
 class FakeImage {
@@ -365,5 +366,44 @@ describe("collaboration local save attachment roundtrip", () => {
     await parseProjectFile(writes[0]!, new Decoder(), attachments);
     expect([...attachments.keys()]).toEqual([imageId]);
     expect(await attachments.get(imageId)!.text()).toBe("reconnect-bytes");
+  });
+
+  it("rejects a stalled collaboration websocket connection with the target address", async () => {
+    vi.useFakeTimers();
+    setActiveCollabHttpBase("http://127.0.0.1:3100");
+    try {
+      const project = new Project(Uri.file("/workspace/collab-canvas.prg"));
+      const noopElement = {
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      };
+      Object.assign(project, {
+        canvas: { element: noopElement },
+        stageManager: { getSelectedStageObjectsRaw: () => [] },
+        loop: vi.fn(),
+      });
+      const service = new CollaborationService(project);
+      Object.assign(project, { collaboration: service });
+      const transport = (
+        service as unknown as {
+          transport: { connect: ReturnType<typeof vi.fn>; disconnect: ReturnType<typeof vi.fn>; send: () => void };
+        }
+      ).transport;
+      transport.connect = vi.fn();
+      transport.disconnect = vi.fn();
+      transport.send = vi.fn();
+
+      const connectPromise = (
+        service as unknown as { connectWs: (token: string, roomId: string) => Promise<void> }
+      ).connectWs("test-token", "room-1");
+      const rejection = expect(connectPromise).rejects.toThrow(/连接协作服务器超时.*127\.0\.0\.1:3100/);
+      await vi.advanceTimersByTimeAsync(10_000);
+      await rejection;
+      expect(transport.disconnect).toHaveBeenCalled();
+      expect((service as unknown as { status: string }).status).toBe("error");
+    } finally {
+      vi.useRealTimers();
+      setActiveCollabHttpBase("");
+    }
   });
 });

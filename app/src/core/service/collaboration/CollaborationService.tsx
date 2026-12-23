@@ -148,6 +148,21 @@ const CURSOR_CHAT_TIMEOUT_MS = 5_000;
 const VIEWPORT_SEND_INTERVAL_MS = 33;
 const PREVIEW_SEND_INTERVAL_MS = 33;
 const PREVIEW_TTL_MS = 2_500;
+const WS_CONNECT_TIMEOUT_MS = 10_000;
+
+function describeCollabTarget(): string {
+  const base = resolveCollabHttpBase();
+  if (!base) return "未配置协作服务地址";
+  try {
+    const url = new URL(base);
+    url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
+    url.pathname = "/ws";
+    url.search = "";
+    return url.toString();
+  } catch {
+    return base;
+  }
+}
 
 /** 根据已保存的账户服务器配置设置协作 HTTP 地址 */
 export async function prepareCollabServerBase(): Promise<string> {
@@ -1251,8 +1266,20 @@ export class CollaborationService implements Service {
   private connectWs(token: string, roomId: string): Promise<void> {
     this.startViewportBroadcast();
     this.setStatus("connecting");
+    const target = describeCollabTarget();
     return new Promise((resolve, reject) => {
       let settled = false;
+      const finishReject = (error: Error) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(connectTimer);
+        this.transport.disconnect();
+        reject(error);
+      };
+      const connectTimer = setTimeout(() => {
+        this.setStatus("error");
+        finishReject(new Error(`连接协作服务器超时（${target}），请检查网络、防火墙或端口映射`));
+      }, WS_CONNECT_TIMEOUT_MS);
       this.transport.connect(token, {
         onMessage: (msg) => {
           if (msg.type === "auth_ok" && !settled) {
@@ -1293,6 +1320,7 @@ export class CollaborationService implements Service {
             this.startLockLoop();
             this.persistCheckpoint();
             settled = true;
+            clearTimeout(connectTimer);
             resolve();
             return;
           }
@@ -1301,16 +1329,14 @@ export class CollaborationService implements Service {
         onClose: () => {
           if (this.roomId) this.setStatus("disconnected");
           if (!settled) {
-            settled = true;
-            reject(new Error("协作连接已断开"));
+            finishReject(new Error(`协作连接已断开（${target}）`));
           }
         },
         onError: (e) => {
           this.setStatus("error");
           if (!settled) {
-            settled = true;
             console.error("CollabTransport error:", e);
-            reject(new Error("协作连接失败"));
+            finishReject(new Error(`协作连接失败（${target}）`));
           }
         },
       });
