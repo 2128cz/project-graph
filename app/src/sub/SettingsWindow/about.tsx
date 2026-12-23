@@ -1,4 +1,5 @@
 import logoUrl from "@/assets/icon.png";
+import { SelfHostedUpdateNotice, useSelfHostedUpdate } from "@/components/self-hosted-update-card";
 import { Dialog } from "@/components/ui/dialog";
 import { getVersion } from "@tauri-apps/api/app";
 import { open } from "@tauri-apps/plugin-shell";
@@ -9,6 +10,7 @@ export default function AboutTab() {
   const [appVersion, setAppVersion] = useState("unknown");
   const [logoClickCount, setLogoClickCount] = useState(0);
   const { t } = useTranslation("welcome");
+  const selfHostedUpdate = useSelfHostedUpdate();
 
   useEffect(() => {
     (async () => {
@@ -60,6 +62,8 @@ export default function AboutTab() {
         <section className="text-muted-foreground max-w-2xl text-base leading-8">
           <p>{t("aboutDescription")}</p>
         </section>
+
+        <SelfHostedUpdateNotice state={selfHostedUpdate} variant="about" />
 
         <section className="border-border grid grid-cols-1 gap-8 border-t pt-8 text-sm sm:grid-cols-2 sm:gap-12">
           <div className="flex flex-col gap-4">

@@ -1,4 +1,5 @@
 import Markdown from "@/components/ui/markdown";
+import { SelfHostedUpdateNotice, useSelfHostedUpdate } from "@/components/self-hosted-update-card";
 import { Project } from "@/core/Project";
 import { AssetsRepository } from "@/core/service/AssetsRepository";
 import { RecentFileManager } from "@/core/service/dataFileService/RecentFileManager";
@@ -51,6 +52,13 @@ interface Announcement {
 }
 
 const welcomeTabIds = new Set<string>();
+const welcomeRefreshListeners = new Set<() => void>();
+
+function requestWelcomeRefresh() {
+  for (const listener of welcomeRefreshListeners) {
+    listener();
+  }
+}
 
 const slogans = [
   "思维框架图和思维导图的区别在于，思维框架图不局限于树形结构，可以自由连接节点，形成用于分析项目结构的网络结构",
@@ -124,6 +132,16 @@ export default function WelcomeWindow({ tabId }: { tabId: string }) {
   const [isHoveringSlogan, setIsHoveringSlogan] = useState(false);
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
   const [announcementLoadError, setAnnouncementLoadError] = useState(false);
+  const [selfHostedUpdateRefreshKey, setSelfHostedUpdateRefreshKey] = useState(0);
+  const selfHostedUpdate = useSelfHostedUpdate(selfHostedUpdateRefreshKey);
+
+  useEffect(() => {
+    const refresh = () => setSelfHostedUpdateRefreshKey((key) => key + 1);
+    welcomeRefreshListeners.add(refresh);
+    return () => {
+      welcomeRefreshListeners.delete(refresh);
+    };
+  }, []);
 
   useEffect(() => {
     refresh();
@@ -301,6 +319,7 @@ export default function WelcomeWindow({ tabId }: { tabId: string }) {
               ))}
             </section>
           )}
+          <SelfHostedUpdateNotice state={selfHostedUpdate} variant="welcome" />
         </div>
 
         <div className="flex flex-col gap-8 sm:flex-row sm:gap-12">
@@ -426,6 +445,7 @@ export default function WelcomeWindow({ tabId }: { tabId: string }) {
 WelcomeWindow.open = () => {
   const existing = store.get(tabsAtom).find((tab) => !tab.closing && isWelcomeTab(tab));
   if (existing) {
+    requestWelcomeRefresh();
     TabWorkspace.focus(existing.id);
     return existing;
   }
