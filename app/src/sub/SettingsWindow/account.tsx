@@ -13,8 +13,16 @@ import { getAppVersion, getDeviceId } from "@/utils/otherApi";
 import { fetch } from "@tauri-apps/plugin-http";
 import { useAtom } from "jotai";
 import { Globe, LoaderCircle, LogIn, LogOut, Mail, PlugZap } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+
+type PublicServerInfo = {
+  name?: string;
+  serverName?: string;
+  registrationOpen?: boolean;
+  apiBaseUrl?: string;
+  collabBaseUrl?: string;
+};
 
 async function appHeaders() {
   return {
@@ -24,9 +32,115 @@ async function appHeaders() {
   };
 }
 
+export function deriveCollabBaseForConnection(apiBaseUrl: string): string {
+  const api = normalizeBaseUrl(apiBaseUrl);
+  if (!api) return "";
+  try {
+    const url = new URL(api);
+    if (url.port === "3000" || url.port === "3010") {
+      url.port = "3100";
+      return url.origin;
+    }
+    if (url.hostname === "localhost" || url.hostname === "127.0.0.1") {
+      url.port = "3100";
+      return url.origin;
+    }
+    if (url.hostname.startsWith("hub.") || url.hostname.startsWith("api.")) {
+      url.hostname = url.hostname.replace(/^(hub|api)\./, "collab.");
+      return url.origin;
+    }
+    return url.origin;
+  } catch {
+    return api;
+  }
+}
+
+function buildCollabWsProbeUrl(collabBaseUrl: string): string {
+  const url = new URL(collabBaseUrl);
+  url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
+  url.pathname = "/ws";
+  url.search = "";
+  return url.toString();
+}
+
+async function fetchWithTimeout(url: string, timeoutMs = 8000): Promise<Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function formatConnectionError(error: unknown): string {
+  if (error instanceof Error) {
+    if (error.name === "AbortError") return "连接超时";
+    return error.message || error.name;
+  }
+  return String(error);
+}
+
+function probeWebSocket(url: string, timeoutMs = 5000): Promise<void> {
+  return new Promise((resolve, reject) => {
+    let settled = false;
+    const ws = new WebSocket(url);
+    const finish = (error?: Error) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      ws.onopen = null;
+      ws.onmessage = null;
+      ws.onerror = null;
+      ws.onclose = null;
+      try {
+        ws.close();
+      } catch {
+        // 握手探测结束后关闭连接失败无需处理
+      }
+      if (error) reject(error);
+      else resolve();
+    };
+    const timer = setTimeout(() => finish(new Error("连接超时")), timeoutMs);
+    ws.onopen = () => finish();
+    ws.onerror = () => finish(new Error("WebSocket 连接失败"));
+    ws.onclose = (event) => finish(new Error(`连接已关闭（${event.code}）`));
+  });
+}
+
+export function formatAuthErrorMessage(error: unknown, serverUrl: string, action: "login" | "register"): string {
+  const value = typeof error === "object" && error ? (error as Record<string, unknown>) : {};
+  const message = typeof value.message === "string" ? value.message : "";
+  const code = typeof value.code === "string" ? value.code : "";
+  const status = typeof value.status === "number" ? value.status : undefined;
+  if (status === 429 || code === "TOO_MANY_REQUESTS" || /too many|rate limit/i.test(message)) {
+    return `登录尝试过于频繁，请等待几秒后重试（服务器：${serverUrl}）`;
+  }
+  if (code === "USER_NOT_FOUND" || /user not found/i.test(message)) {
+    return `该服务器上未找到这个邮箱对应的账号，请确认服务器地址和邮箱是否正确（服务器：${serverUrl}）`;
+  }
+  if (
+    code === "INVALID_EMAIL_OR_PASSWORD" ||
+    code === "INVALID_PASSWORD" ||
+    /invalid password|invalid email or password/i.test(message)
+  ) {
+    return `邮箱或密码不正确（服务器：${serverUrl}）`;
+  }
+  if (message) return `${message}（服务器：${serverUrl}）`;
+  return action === "register" ? "注册失败，请检查填写内容" : "登录失败，请检查邮箱和密码";
+}
+
 export default function AccountTab() {
   const [user] = useAtom(currentUserAtom);
   const [serverConfig, setServerConfig] = useState<ServerConfig | null>(null);
+  const persistQueueRef = useRef(Promise.resolve());
+
+  const handleServerConfigChange = (config: ServerConfig): Promise<void> => {
+    setServerConfig(config);
+    const next = persistQueueRef.current.catch(() => undefined).then(() => UserState.setServerConfig(config));
+    persistQueueRef.current = next.catch(() => undefined);
+    return next;
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -77,10 +191,7 @@ export default function AccountTab() {
   return (
     <LoginForm
       serverConfig={serverConfig}
-      onServerConfigChange={async (config) => {
-        await UserState.setServerConfig(config);
-        setServerConfig(config);
-      }}
+      onServerConfigChange={handleServerConfigChange}
       onLogin={(u) => store.set(currentUserAtom, u as AuthUser)}
     />
   );
@@ -100,25 +211,85 @@ function ServerSettings({
   const isOfficial = normalizeBaseUrl(config.apiBaseUrl) === normalizeBaseUrl(accountServiceBaseUrl);
 
   const testConnection = async (target: ServerConfig) => {
-    if (!isValidHttpUrl(target.apiBaseUrl)) {
+    const apiBase = normalizeBaseUrl(target.apiBaseUrl);
+    if (!isValidHttpUrl(apiBase)) {
       setStatus("服务地址无效，请输入 http(s):// 开头的地址");
       return;
     }
     setTesting(true);
-    setStatus("");
+    setStatus("正在检测连接...");
+    const lines: string[] = [];
     try {
-      const response = await fetch(`${normalizeBaseUrl(target.apiBaseUrl)}/api/public/info`);
-      if (!response.ok) {
-        setStatus(`连接失败：HTTP ${response.status}`);
+      let info: PublicServerInfo;
+      try {
+        const response = await fetchWithTimeout(`${apiBase}/api/public/info`);
+        if (!response.ok) {
+          lines.push(`API：失败（HTTP ${response.status}，${apiBase}）`);
+          return;
+        }
+        info = (await response.json()) as PublicServerInfo;
+        lines.push(
+          `API：成功（${info.serverName || info.name || "协作服务器"}，${apiBase}，${info.registrationOpen === false ? "暂未开放注册" : "开放注册"}）`,
+        );
+      } catch (error) {
+        lines.push(`API：失败（${formatConnectionError(error)}，${apiBase}）`);
         return;
       }
-      const info = (await response.json()) as { name?: string; serverName?: string; registrationOpen?: boolean };
-      setStatus(
-        `连接成功：${info.serverName || info.name || "协作服务器"}（${info.registrationOpen === false ? "暂未开放注册" : "开放注册"}）`,
-      );
-    } catch (error) {
-      setStatus(`连接失败：${error instanceof Error ? error.message : String(error)}`);
+
+      const derivedCollab = deriveCollabBaseForConnection(apiBase);
+      const serverCollab =
+        typeof info.collabBaseUrl === "string" && info.collabBaseUrl.trim() ? normalizeBaseUrl(info.collabBaseUrl) : "";
+      const explicitCollab = normalizeBaseUrl(target.collabBaseUrl);
+      let collabBase = explicitCollab;
+      let collabSource = "手动配置";
+      let discoveredCollab = "";
+      if (!collabBase) {
+        if (serverCollab && serverCollab !== derivedCollab) {
+          collabBase = serverCollab;
+          discoveredCollab = serverCollab;
+          collabSource = "服务器返回，已自动填入";
+        } else if (derivedCollab) {
+          collabBase = derivedCollab;
+          collabSource = "自动推导";
+        } else if (serverCollab) {
+          collabBase = serverCollab;
+          collabSource = "服务器返回";
+        }
+      }
+      if (!collabBase || !isValidHttpUrl(collabBase)) {
+        lines.push("协作 HTTP：失败（协作地址无效，请填写协作服务地址）");
+        lines.push("WebSocket：未测试");
+        return;
+      }
+      if (discoveredCollab) {
+        onChange({ ...target, collabBaseUrl: discoveredCollab });
+      }
+
+      try {
+        const response = await fetchWithTimeout(`${collabBase}/api/collab/rooms?scope=public`);
+        if (response.ok || response.status === 401) {
+          lines.push(`协作 HTTP：成功（${collabBase}，${collabSource}）`);
+        } else {
+          lines.push(`协作 HTTP：失败（HTTP ${response.status}，${collabBase}，${collabSource}）`);
+          lines.push("WebSocket：未测试");
+          return;
+        }
+      } catch (error) {
+        lines.push(`协作 HTTP：失败（${formatConnectionError(error)}，${collabBase}，${collabSource}）`);
+        lines.push("WebSocket：未测试");
+        return;
+      }
+
+      const wsUrl = buildCollabWsProbeUrl(collabBase);
+      try {
+        await probeWebSocket(wsUrl);
+        lines.push(`WebSocket：成功（${wsUrl}）`);
+      } catch (error) {
+        lines.push(`WebSocket：失败（${formatConnectionError(error)}，${wsUrl}）`);
+        lines.push("请检查防火墙、VPN、代理、端口映射，或确认服务器已放行协作端口与 WebSocket。");
+      }
     } finally {
+      setStatus(lines.join("\n") || "连接检测未完成");
       setTesting(false);
     }
   };
@@ -165,12 +336,16 @@ function ServerSettings({
           onChange={(e) => onChange({ ...config, collabBaseUrl: e.target.value })}
         />
       </div>
-      <div className="flex items-center gap-2">
+      <div className="flex items-start gap-2">
         <Button size="sm" variant="outline" disabled={testing || !editable} onClick={() => void testConnection(config)}>
           {testing ? <LoaderCircle className="animate-spin" /> : <PlugZap />}
           测试连接
         </Button>
-        {status && <span className="text-muted-foreground truncate text-xs">{status}</span>}
+        {status && (
+          <pre className="text-muted-foreground max-w-full font-sans text-xs leading-relaxed break-words whitespace-pre-wrap">
+            {status}
+          </pre>
+        )}
       </div>
     </section>
   );
@@ -191,15 +366,16 @@ function LoginForm({
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const normalizedApiBase = normalizeBaseUrl(serverConfig.apiBaseUrl);
+  const [draft, setDraft] = useState<ServerConfig>(serverConfig);
+  const draftRef = useRef<ServerConfig>(serverConfig);
+  const normalizedApiBase = normalizeBaseUrl(draft.apiBaseUrl);
 
-  const persistServer = async () => {
-    if (!isValidHttpUrl(normalizedApiBase)) {
-      setError("请输入有效的服务器地址（http:// 或 https:// 开头）");
-      return false;
-    }
-    await onServerConfigChange({ ...serverConfig, apiBaseUrl: normalizedApiBase });
-    return true;
+  const updateDraft = (config: ServerConfig) => {
+    draftRef.current = config;
+    setDraft(config);
+    void onServerConfigChange(config).catch((saveError) => {
+      toast.error(`保存服务器配置失败：${formatConnectionError(saveError)}`);
+    });
   };
 
   const submit = async (action: "login" | "register") => {
@@ -216,11 +392,25 @@ function LoginForm({
       setError("请输入昵称");
       return;
     }
+    const config: ServerConfig = {
+      apiBaseUrl: normalizeBaseUrl(draftRef.current.apiBaseUrl),
+      collabBaseUrl: normalizeBaseUrl(draftRef.current.collabBaseUrl),
+    };
+    if (!isValidHttpUrl(config.apiBaseUrl)) {
+      setError("请输入有效的服务器地址（http:// 或 https:// 开头）");
+      return;
+    }
+    if (config.collabBaseUrl && !isValidHttpUrl(config.collabBaseUrl)) {
+      setError("协作服务地址无效，请输入 http:// 或 https:// 开头的地址，或留空自动推导");
+      return;
+    }
+    draftRef.current = config;
+    setDraft(config);
     setLoading(true);
     setError("");
     try {
-      if (!(await persistServer())) return;
-      const client = createAuthClientFor(normalizedApiBase);
+      await onServerConfigChange(config);
+      const client = createAuthClientFor(config.apiBaseUrl);
       if (!client) {
         setError("账户服务地址无效");
         return;
@@ -232,16 +422,14 @@ function LoginForm({
           { headers },
         );
         if (signUpError) {
-          setError(signUpError.message ?? "注册失败，请检查填写内容");
+          setError(formatAuthErrorMessage(signUpError, config.apiBaseUrl, "register"));
           return;
         }
       }
       const { data, error: authError } = await client.signIn.email({ email: email.trim(), password }, { headers });
       if (authError) {
-        setError(
-          authError.message ??
-            (action === "register" ? "注册成功但自动登录失败，请手动登录" : "登录失败，请检查邮箱和密码"),
-        );
+        const message = formatAuthErrorMessage(authError, config.apiBaseUrl, "login");
+        setError(action === "register" ? `注册成功，但自动登录失败：${message}` : message);
         return;
       }
       if (!data?.user || !data.token) {
@@ -251,12 +439,12 @@ function LoginForm({
       await UserState.setSession({
         user: data.user as AuthUser,
         token: data.token,
-        serverApiBaseUrl: normalizedApiBase,
+        serverApiBaseUrl: config.apiBaseUrl,
       });
       onLogin(data.user as AuthUser);
       toast.success(action === "register" ? "注册成功" : "登录成功");
     } catch (e) {
-      setError(e instanceof Error ? e.message : "网络错误，请稍后重试");
+      setError(`${formatConnectionError(e)}（服务器：${config.apiBaseUrl}）`);
     } finally {
       setLoading(false);
     }
@@ -268,11 +456,7 @@ function LoginForm({
 
   return (
     <div className="mx-auto flex h-full max-w-sm flex-col items-center justify-center gap-4 overflow-auto py-4">
-      <ServerSettings
-        config={serverConfig}
-        editable={!loading}
-        onChange={(config) => void onServerConfigChange(config)}
-      />
+      <ServerSettings config={draft} editable={!loading} onChange={updateDraft} />
 
       <div className="space-y-1 text-center">
         <LogIn className="mx-auto size-8 opacity-50" />
