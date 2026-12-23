@@ -406,6 +406,7 @@ export const settingsSchema = z.object({
       { type: "item", id: "packEntityToSection", icon: "Box" },
       { type: "item", id: "createUndirectedEdgeFromEntities", icon: "Asterisk" },
       { type: "item", id: "createMTUEdgeConvex", icon: "SquareRoundCorner" },
+      { type: "item", id: "addEntitiesToMTUEdge", icon: "Plus" },
       { type: "item", id: "createTextNodeFromMouseLocation", icon: "TextSelect" },
       { type: "item", id: "createConnectPointFromMouseLocation", icon: "Dot" },
       { type: "item", id: "increaseFontSize", label: "放大字体", icon: "Maximize2" },

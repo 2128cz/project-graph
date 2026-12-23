@@ -154,6 +154,7 @@ contextMenu:
   packToSection: 打包为框
   createMTUEdgeLine: 创建无向边
   createMTUEdgeConvex: 创建凸包
+  addEntitiesToMTUEdge: 加入多端连线
   convertToSection: 转换为框
   toggleSectionCollapse: 切换折叠状态
   changeColor: 更改颜色
@@ -1605,6 +1606,12 @@ keyBinds:
     title: 选中的实体之间创建无向连线
     description: |
       按下后，选中的两个或者多个实体之间会创建一条无向连线
+  addEntitiesToMTUEdge:
+    title: 将选中节点加入多端连线
+    description: |
+      选中一个多端连线（凸包、放射线或圆形）以及若干节点后按下
+      会将选中的节点追加到已有的多端连线中
+      也可以在多端连线和节点同时选中时通过右键菜单执行
   packEntityToSection:
     title: 将选中的实体打包到分组框中
     description: |

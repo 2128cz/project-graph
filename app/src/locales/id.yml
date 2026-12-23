@@ -142,6 +142,7 @@ contextMenu:
   packToSection: Kemas sebagai Kotak
   createMTUEdgeLine: Buat Garis Tak Berarah
   createMTUEdgeConvex: Buat Convex Hull
+  addEntitiesToMTUEdge: Tambahkan ke Garis Multi-Target
   convertToSection: Konversi ke Kotak
   toggleSectionCollapse: Alihkan Status Lipat
   changeColor: Ubah Warna
@@ -1899,6 +1900,12 @@ keyBinds:
     title: Buat Garis Tak Berarah antar Entitas yang Dipilih
     description: |
       Setelah ditekan, akan dibuat garis tak berarah antara dua atau lebih entitas yang dipilih
+  addEntitiesToMTUEdge:
+    title: Tambahkan Node yang Dipilih ke Garis Multi-Target
+    description: |
+      Pilih garis multi-target yang sudah ada (convex hull, garis radial, atau lingkaran) dan beberapa node lalu tekan
+      untuk menambahkan node yang dipilih ke garis multi-target tersebut
+      Anda juga dapat menjalankannya dari menu klik kanan saat garis multi-target dan node dipilih bersamaan
   packEntityToSection:
     title: Kemas Entitas yang Dipilih ke dalam Kotak Section
     description: |

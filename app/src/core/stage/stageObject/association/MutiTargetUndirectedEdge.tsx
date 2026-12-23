@@ -171,6 +171,15 @@ export class MultiTargetUndirectedEdge extends ConnectableAssociation {
     this.text = text;
   }
 
+  public addAssociation(entity: ConnectableEntity): boolean {
+    if (this.associationList.includes(entity)) {
+      return false;
+    }
+    this.associationList.push(entity);
+    this.rectRates.push(Vector.same(0.5));
+    return true;
+  }
+
   constructor(
     protected readonly project: Project,
     {

@@ -26,6 +26,7 @@ import { ConnectableEntity } from "@/core/stage/stageObject/abstract/Connectable
 import { Entity } from "@/core/stage/stageObject/abstract/StageEntity";
 import { CollisionBox } from "@/core/stage/stageObject/collisionBox/collisionBox";
 import { LineEdge } from "@/core/stage/stageObject/association/LineEdge";
+import { MultiTargetUndirectedEdge } from "@/core/stage/stageObject/association/MutiTargetUndirectedEdge";
 import { PenStroke } from "@/core/stage/stageObject/entity/PenStroke";
 import { Section } from "@/core/stage/stageObject/entity/Section";
 import { TextNode } from "@/core/stage/stageObject/entity/TextNode";
@@ -164,5 +165,25 @@ describe("StageManager.updateReferences", () => {
 
     expect(associationsSpy).toHaveBeenCalledOnce();
     associationsSpy.mockRestore();
+  });
+});
+
+describe("StageManager.addSelectedEntitiesToMTUEdge", () => {
+  it("appends selected connectable entities to selected multi-target edges", () => {
+    const a = textNode("a", 0, 0);
+    const b = textNode("b", 100, 0);
+    const c = textNode("c", 50, 50);
+    const edge = new MultiTargetUndirectedEdge({} as never, { associationList: [a, b], padding: 10 });
+    a.isSelected = false;
+    b.isSelected = false;
+    c.isSelected = true;
+    edge.isSelected = true;
+    const manager = createStageManager([a, b, c, edge]);
+
+    expect(manager.addSelectedEntitiesToMTUEdge()).toBe(1);
+    expect(edge.associationList).toContain(c);
+    expect(edge.rectRates).toHaveLength(3);
+    expect(manager.addSelectedEntitiesToMTUEdge()).toBe(0);
+    expect(edge.associationList).toHaveLength(3);
   });
 });

@@ -331,6 +331,9 @@ const whenHasSelectedMTUEdges: KeyBindWhen = (project) =>
   project.stageManager
     .getSelectedAssociations()
     .some((association) => association instanceof MultiTargetUndirectedEdge);
+const whenHasSelectedMTUEdgesAndEntities: KeyBindWhen = (project) =>
+  whenHasSelectedMTUEdges(project) &&
+  project!.stageManager.getSelectedEntities().some((entity) => entity instanceof ConnectableEntity);
 const whenHasSelectedColorableStageObjects: KeyBindWhen = (project) =>
   !!project && project.stageManager.getSelectedStageObjects().some((object) => "color" in object);
 const whenKeyboardOnlyOpenWithSelectedStageObjects: KeyBindWhen = (project) =>
@@ -896,6 +899,21 @@ export const allKeyBinds: KeyBindItem[] = [
       const multiTargetUndirectedEdge = MultiTargetUndirectedEdge.createFromSomeEntity(project!, selectedNodes);
       multiTargetUndirectedEdge.renderType = "convex";
       project!.stageManager.add(multiTargetUndirectedEdge);
+    },
+  },
+  {
+    id: "addEntitiesToMTUEdge",
+    defaultKey: "m t u a",
+    icon: Plus,
+    when: whenHasSelectedMTUEdgesAndEntities,
+    onPress: (project) => {
+      const addedCount = project!.stageManager.addSelectedEntitiesToMTUEdge();
+      if (addedCount > 0) {
+        project!.stageManager.updateReferences();
+        project!.historyManager.recordStep();
+      } else {
+        toast.error("没有可加入的新节点");
+      }
     },
   },
 

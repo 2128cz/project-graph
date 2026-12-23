@@ -1263,6 +1263,7 @@ contextMenu:
   packToSection: Pack into Section
   createMTUEdgeLine: Create Undirected Edge
   createMTUEdgeConvex: Create Convex Hull
+  addEntitiesToMTUEdge: Add to Multi-Target Edge
   convertToSection: Convert to Section
   toggleSectionCollapse: Toggle Collapse State
   changeColor: Change Color
@@ -1557,6 +1558,12 @@ keyBinds:
       For example, if it was A -> B, it will become B -> A.
       This feature is useful for quickly creating a node connected to multiple nodes.
       Since connections can currently only be made one-to-many.
+  addEntitiesToMTUEdge:
+    title: Add Selected Nodes to Multi-Target Edge
+    description: |
+      Select an existing multi-target edge (convex hull, radial lines or circle) and some nodes, then press this shortcut
+      to append the selected nodes to the existing multi-target edge
+      You can also run it from the right-click menu when the multi-target edge and nodes are selected together
   setSelectedEdgesToDashed:
     title: Set Selected Edges to Dashed
     description: |
