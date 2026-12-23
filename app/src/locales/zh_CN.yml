@@ -48,6 +48,15 @@ welcome:
   bilibili: Bilibili
   qq: QQ群
   subtitle: 基于图论的无限画布思维导图软件
+  selfHostedUpdate:
+    title: "发现客户端更新 v{{version}}"
+    sourceAndVersion: "{{serverName}} · 当前 v{{current}} → 最新 v{{latest}}"
+    publishedAt: "发布于 {{time}}"
+    openDownloadPage: 前往下载页
+    downloadInstaller: 直接下载安装包
+    upToDate: "当前登录的 {{serverName}} 已是最新版本 v{{version}}"
+    checking: 正在检查服务器更新…
+    openFailed: 无法打开下载链接
 
 globalMenu:
   file:
