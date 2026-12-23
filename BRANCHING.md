@@ -67,6 +67,7 @@ git merge --ff-only graphif/master
 | `fix/cli-windows-tests`              | 修复 Windows 下 CLI 测试跳过、环境与启动问题                                                                      | 基于 `master`                                           |
 | `fix/drag-collision`                 | 多选刚性移动、路径扫描碰撞与屏幕空间拖拽位移修正                                                                  | 基于 `master`                                           |
 | `feat/self-hosted-server`            | 账户页支持配置自建服务器、内置注册登录并使用系统凭据库持久化会话                                                  | 基于 `master`                                           |
+| `feat/self-hosted-update`            | 欢迎窗与关于页展示登录的自建服务器客户端更新及下载入口                                                            | **基于 `feat/self-hosted-server`**，需先合并该分支      |
 | `feat/collaboration`                 | 协作面板/服务、离线合并与冲突处理、元素锁、实时预览与视口同步、本地自动保存、只读保护、附件完整性、保存队列及文案 | 基于 `master`                                           |
 | `feat/desktop-mcp`                   | 桌面端 MCP 服务、工具桥接、布局引擎可读性与设置界面                                                               | 基于 `master`                                           |
 | `feat/keybind-hint`                  | 扩展快捷键提示的显示上下文与排序                                                                                  | 基于 `master`                                           |
@@ -76,8 +77,9 @@ git merge --ff-only graphif/master
 
 说明：
 
-- 除 `feat/canvas-assistant` 外，其余功能分支相互独立，可单独合入 `lrss3-dev` 或单独向上游提交 PR。
+- 除 `feat/canvas-assistant`、`feat/self-hosted-update` 外，其余功能分支相互独立，可单独合入 `lrss3-dev` 或单独向上游提交 PR。
 - `feat/canvas-assistant` 依赖 `feat/collaboration` 中新增的舞台映射能力，合并/提 PR 时必须注明前置依赖，并先处理 `feat/collaboration`。
+- `feat/self-hosted-update` 依赖 `feat/self-hosted-server` 中新增的登录会话与自建服务器地址能力，合并顺序为 `feat/self-hosted-server` → `feat/self-hosted-update` → `lrss3-dev`，也需先处理前置依赖。
 - `backup/lrss3-dev-before-branch-split` 与标签 `backup-lrss3-dev-before-branch-split` 是拆分前的临时备份，仅用于核对或回退，不推送，确认无误后可删除。
 
 ## 开发流程
