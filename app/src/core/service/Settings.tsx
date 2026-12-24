@@ -570,6 +570,7 @@ export const settingsSchema = z.object({
       },
       { type: "item", id: "switchMTUEdgeRenderType", icon: "RefreshCcw" },
       { type: "item", id: "resetMTUEdgeEndpointLocations", label: "重置端点位置到中心", icon: "AlignCenterHorizontal" },
+      { type: "item", id: "toggleMTUEdgeExclusion", icon: "Ban" },
       { type: "item", id: "switchUndirectedEdgeToEdge", icon: "MoveUpRight" },
       {
         type: "setPenStrokeColor",

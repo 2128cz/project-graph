@@ -795,6 +795,7 @@ export const shortcutKeysGroups: ShortcutKeysGroup[] = [
       "setMTUEdgeArrowNone",
       "switchMTUEdgeRenderType",
       "resetMTUEdgeEndpointLocations",
+      "toggleMTUEdgeExclusion",
       "setSelectedEdgeToRight",
       "setSelectedEdgeToLeft",
       "setSelectedEdgeToUp",

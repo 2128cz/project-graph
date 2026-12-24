@@ -101,6 +101,7 @@ import {
   ArrowUpFromLine,
   ArrowUpToLine,
   Axe,
+  Ban,
   Blocks,
   BookOpen,
   BookOpenText,
@@ -341,6 +342,9 @@ const whenHasSelectedMTUEdges: KeyBindWhen = (project) =>
   project.stageManager
     .getSelectedAssociations()
     .some((association) => association instanceof MultiTargetUndirectedEdge);
+const whenHasSelectedMTUEdgesAndConnectableEntities: KeyBindWhen = (project) =>
+  whenHasSelectedMTUEdges(project) &&
+  project!.stageManager.getSelectedEntities().some((entity) => entity instanceof ConnectableEntity);
 const whenHasSelectedColorableStageObjects: KeyBindWhen = (project) =>
   !!project && project.stageManager.getSelectedStageObjects().some((object) => "color" in object);
 const whenKeyboardOnlyOpenWithSelectedStageObjects: KeyBindWhen = (project) =>
@@ -2963,6 +2967,21 @@ export const allKeyBinds: KeyBindItem[] = [
         edge.rectRates = edge.associationList.map(() => Vector.same(0.5));
       }
       project!.historyManager.recordStep();
+    },
+  },
+  {
+    id: "toggleMTUEdgeExclusion",
+    defaultKey: "m t u x",
+    icon: Ban,
+    when: whenHasSelectedMTUEdgesAndConnectableEntities,
+    onPress: (project) => {
+      const changedCount = project!.stageManager.toggleSelectedMTUEdgeExclusion();
+      if (changedCount > 0) {
+        project!.stageManager.updateReferences();
+        project!.historyManager.recordStep();
+      } else {
+        toast.error("多端连线至少需要保留两个成员节点");
+      }
     },
   },
 

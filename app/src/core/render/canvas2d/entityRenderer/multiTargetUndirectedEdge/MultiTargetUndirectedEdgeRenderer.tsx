@@ -1,4 +1,4 @@
-import { ConvexHull } from "@/core/algorithm/geometry/convexHull";
+import { computeMultiTargetEdgeConvexBoundary } from "@/core/algorithm/geometry/multiTargetEdgeGeometry";
 import { Project, service } from "@/core/Project";
 import { Renderer } from "@/core/render/canvas2d/renderer";
 import { MultiTargetUndirectedEdge } from "@/core/stage/stageObject/association/MutiTargetUndirectedEdge";
@@ -140,26 +140,44 @@ export class MultiTargetUndirectedEdgeRenderer {
         );
       }
     }
+    for (const node of edge.excludedAssociationList ?? []) {
+      this.renderExcludedRadialLine(edge, node, edgeColor, centerLocation);
+    }
+  }
+
+  private renderExcludedRadialLine(
+    edge: MultiTargetUndirectedEdge,
+    node: MultiTargetUndirectedEdge["associationList"][number],
+    edgeColor: Color,
+    centerLocation: Vector,
+  ): void {
+    const nodeRectangle = node.collisionBox.getRectangle();
+    const targetLocation = nodeRectangle.center;
+    const line = new Line(centerLocation, targetLocation);
+    const targetPoint = nodeRectangle.getLineIntersectionPoint(line);
+    let toCenterPoint = centerLocation;
+    if (edge.text !== "") {
+      toCenterPoint = edge.textRectangle.getLineIntersectionPoint(new Line(centerLocation, targetLocation));
+    }
+    const lineWidth = 2 * this.project.camera.currentScale;
+    this.project.curveRenderer.renderDashedLine(
+      this.project.renderer.transformWorld2View(targetPoint),
+      this.project.renderer.transformWorld2View(toCenterPoint),
+      edgeColor.toNewAlpha(0.5),
+      lineWidth,
+      10 * this.project.camera.currentScale,
+    );
   }
 
   private renderConvexShape(edge: MultiTargetUndirectedEdge, edgeColor: Color): void {
     // 凸包渲染
-    let convexPoints: Vector[] = [];
-    edge.associationList.map((node) => {
-      const nodeRectangle = node.collisionBox.getRectangle().expandFromCenter(edge.padding);
-      convexPoints.push(nodeRectangle.leftTop);
-      convexPoints.push(nodeRectangle.rightTop);
-      convexPoints.push(nodeRectangle.rightBottom);
-      convexPoints.push(nodeRectangle.leftBottom);
+    const convexPoints = computeMultiTargetEdgeConvexBoundary({
+      associationList: edge.associationList,
+      textRectangle: edge.text !== "" ? edge.textRectangle : null,
+      padding: edge.padding,
+      excludedAssociationList: edge.excludedAssociationList ?? [],
     });
-    if (edge.text !== "") {
-      const textRectangle = edge.textRectangle.expandFromCenter(edge.padding);
-      convexPoints.push(textRectangle.leftTop);
-      convexPoints.push(textRectangle.rightTop);
-      convexPoints.push(textRectangle.rightBottom);
-      convexPoints.push(textRectangle.leftBottom);
-    }
-    convexPoints = ConvexHull.computeConvexHull(convexPoints);
+    if (convexPoints.length === 0) return;
     // 保证首尾相接
     convexPoints.push(convexPoints[0]);
     const lineType = edge.lineType || "solid";
@@ -266,6 +284,10 @@ export class MultiTargetUndirectedEdgeRenderer {
         edgeColor.toNewAlpha(0.5),
         strokeWidth,
       );
+    }
+
+    for (const node of edge.excludedAssociationList ?? []) {
+      this.renderExcludedRadialLine(edge, node, edgeColor, center);
     }
   }
 }

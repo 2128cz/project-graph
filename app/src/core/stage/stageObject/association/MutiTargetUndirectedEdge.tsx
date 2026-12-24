@@ -1,5 +1,5 @@
 import { Project } from "@/core/Project";
-import { ConvexHull } from "@/core/algorithm/geometry/convexHull";
+import { computeMultiTargetEdgeConvexBoundary } from "@/core/algorithm/geometry/multiTargetEdgeGeometry";
 import { Renderer } from "@/core/render/canvas2d/renderer";
 import { ConnectableAssociation } from "@/core/stage/stageObject/abstract/Association";
 import { ConnectableEntity } from "@/core/stage/stageObject/abstract/ConnectableEntity";
@@ -64,24 +64,7 @@ export class MultiTargetUndirectedEdge extends ConnectableAssociation {
       // 凸包类型：使用凸包边缘的折线段作为碰撞箱
       const shapes: Shape[] = [];
       if (this.associationList.length >= 2) {
-        // 计算凸包点
-        const convexPoints: Vector[] = [];
-        this.associationList.map((node) => {
-          const nodeRectangle = node.collisionBox.getRectangle().expandFromCenter(this.padding);
-          convexPoints.push(nodeRectangle.leftTop);
-          convexPoints.push(nodeRectangle.rightTop);
-          convexPoints.push(nodeRectangle.rightBottom);
-          convexPoints.push(nodeRectangle.leftBottom);
-        });
-        if (this.text !== "") {
-          const textRectangle = this.textRectangle.expandFromCenter(this.padding);
-          convexPoints.push(textRectangle.leftTop);
-          convexPoints.push(textRectangle.rightTop);
-          convexPoints.push(textRectangle.rightBottom);
-          convexPoints.push(textRectangle.leftBottom);
-        }
-        // 计算凸包
-        const convexHull = ConvexHull.computeConvexHull(convexPoints);
+        const convexHull = this.getConvexBoundaryPoints();
         // 将凸包点转换为连续的线段
         for (let i = 0; i < convexHull.length; i++) {
           const start = convexHull[i];
@@ -144,6 +127,10 @@ export class MultiTargetUndirectedEdge extends ConnectableAssociation {
         const line = new Line(center, node.collisionBox.getRectangle().center);
         shapes.push(line);
       }
+      for (const node of this.excludedAssociationList ?? []) {
+        const line = new Line(center, node.collisionBox.getRectangle().center);
+        shapes.push(line);
+      }
       return new CollisionBox(shapes);
     }
   }
@@ -166,15 +153,58 @@ export class MultiTargetUndirectedEdge extends ConnectableAssociation {
   public lineType: UndirectedEdgeLineType = "solid";
   @serializable
   public padding: number;
+  @serializable
+  public excludedAssociationList: ConnectableEntity[] = [];
 
   public rename(text: string) {
     this.text = text;
+  }
+
+  public getConvexBoundaryPoints(): Vector[] {
+    return computeMultiTargetEdgeConvexBoundary({
+      associationList: this.associationList,
+      textRectangle: this.text !== "" ? this.textRectangle : null,
+      padding: this.padding,
+      excludedAssociationList: this.excludedAssociationList ?? [],
+    });
+  }
+
+  /**
+   * 切换节点在“包含”与“排除”之间的状态：
+   * 已包含的节点会被移入排除列表，已排除的节点会被移回包含列表；
+   * 既未包含也未排除的节点会被加入排除列表。
+   */
+  public toggleExcludedAssociation(entity: ConnectableEntity): boolean {
+    const excludedIndex = this.excludedAssociationList.indexOf(entity);
+    if (excludedIndex >= 0) {
+      this.excludedAssociationList.splice(excludedIndex, 1);
+      if (!this.associationList.includes(entity)) {
+        this.associationList.push(entity);
+        this.rectRates.push(Vector.same(0.5));
+      }
+      return true;
+    }
+    const memberIndex = this.associationList.indexOf(entity);
+    if (memberIndex >= 0) {
+      if (this.associationList.length <= 2) {
+        return false;
+      }
+      this.associationList.splice(memberIndex, 1);
+      if (memberIndex < this.rectRates.length) {
+        this.rectRates.splice(memberIndex, 1);
+      }
+      this.excludedAssociationList.push(entity);
+      return true;
+    }
+    this.excludedAssociationList.push(entity);
+    return true;
   }
 
   constructor(
     protected readonly project: Project,
     {
       associationList = [] as ConnectableEntity[],
+      excludedAssociationList = [] as ConnectableEntity[],
       text = "",
       uuid = crypto.randomUUID() as string,
       color = Color.Transparent,
@@ -187,6 +217,7 @@ export class MultiTargetUndirectedEdge extends ConnectableAssociation {
       lineType = "solid" as UndirectedEdgeLineType,
     }: {
       associationList?: ConnectableEntity[];
+      excludedAssociationList?: ConnectableEntity[];
       text?: string;
       uuid?: string;
       color?: Color;
@@ -207,6 +238,7 @@ export class MultiTargetUndirectedEdge extends ConnectableAssociation {
     this.uuid = uuid;
     this.color = color;
     this.associationList = associationList;
+    this.excludedAssociationList = excludedAssociationList;
     this.rectRates = rectRates;
     this.centerRate = centerRate;
     this.arrow = arrow;
