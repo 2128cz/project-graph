@@ -1274,6 +1274,7 @@ contextMenu:
   packToSection: Pack into Section
   createMTUEdgeLine: Create Undirected Edge
   createMTUEdgeConvex: Create Convex Hull
+  addEntitiesToMTUEdge: Add to Multi-Target Edge
   convertToSection: Convert to Section
   toggleSectionCollapse: Toggle Collapse State
   changeColor: Change Color
@@ -1575,6 +1576,12 @@ keyBinds:
       Select a multi-target edge (convex hull, radial lines or circle) and some nodes, then press this shortcut
       to toggle each node between included and excluded
       Excluded nodes are not enclosed by the hull, and the hull boundary cuts inward along their innermost edges to avoid them
+  addEntitiesToMTUEdge:
+    title: Add Selected Nodes to Multi-Target Edge
+    description: |
+      Select an existing multi-target edge (convex hull, radial lines or circle) and some nodes, then press this shortcut
+      to append the selected nodes to the existing multi-target edge
+      You can also run it from the right-click menu when the multi-target edge and nodes are selected together
   setSelectedEdgesToDashed:
     title: Set Selected Edges to Dashed
     description: |

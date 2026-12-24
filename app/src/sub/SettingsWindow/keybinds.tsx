@@ -776,6 +776,7 @@ export const shortcutKeysGroups: ShortcutKeysGroup[] = [
       "reverseEdges",
       "createUndirectedEdgeFromEntities",
       "createMTUEdgeConvex",
+      "addEntitiesToMTUEdge",
       "selectAllEdges",
       "createConnectPointWhenDragConnecting",
       "createConnectPointFromMouseLocation",
