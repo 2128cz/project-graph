@@ -203,6 +203,17 @@ contextMenu:
   switchMTUEdgeRenderType: 切換渲染形態
   toggleMTUEdgeExclusion: 切換排除狀態
   convertToDirectedEdge: 轉換為有向邊
+  mtuEdge:
+    groupName: 多端連線
+    typeConvex: 凸包
+    typeLine: 多段線
+    typeCircle: 圓形框選
+    addNodes: "將節點加入{{type}}"
+    toggleExclusion: "切換{{type}}排除狀態"
+    switchRenderType: "切換{{type}}渲染形態"
+    resetEndpoint: "重設{{type}}端點位置到中心"
+    arrowMenu: "切換{{type}}箭頭"
+    convertToDirected: "將{{type}}轉換為有向邊"
   editUrlNodeLink: 編輯URL節點的連結
   confirm: 確定
   cancel: 取消

@@ -1275,6 +1275,17 @@ contextMenu:
   switchMTUEdgeRenderType: Switch Render Type
   toggleMTUEdgeExclusion: Toggle Exclusion
   convertToDirectedEdge: Convert to Directed Edge
+  mtuEdge:
+    groupName: Multi-Target Edge
+    typeConvex: Convex Hull
+    typeLine: Polyline
+    typeCircle: Circle
+    addNodes: "Add Nodes to {{type}}"
+    toggleExclusion: "Toggle {{type}} Exclusion"
+    switchRenderType: "Switch {{type}} Render Type"
+    resetEndpoint: "Reset {{type}} Endpoint Positions"
+    arrowMenu: "Switch {{type}} Arrows"
+    convertToDirected: "Convert {{type}} to Directed Edge"
   editUrlNodeLink: Edit URL Node Link
   confirm: OK
   cancel: Cancel

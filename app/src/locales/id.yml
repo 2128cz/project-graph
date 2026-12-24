@@ -154,6 +154,17 @@ contextMenu:
   switchMTUEdgeRenderType: Alihkan Jenis Render
   toggleMTUEdgeExclusion: Alihkan Status Pengecualian
   convertToDirectedEdge: Konversi ke Garis Berarah
+  mtuEdge:
+    groupName: Garis Multi-Target
+    typeConvex: Convex Hull
+    typeLine: Polyline
+    typeCircle: Lingkaran
+    addNodes: "Tambahkan Node ke {{type}}"
+    toggleExclusion: "Alihkan Pengecualian {{type}}"
+    switchRenderType: "Alihkan Jenis Render {{type}}"
+    resetEndpoint: "Atur Ulang Posisi Ujung {{type}}"
+    arrowMenu: "Alihkan Panah {{type}}"
+    convertToDirected: "Konversi {{type}} ke Garis Berarah"
   editUrlNodeLink: Edit Tautan Node URL
   confirm: OK
   cancel: Batal

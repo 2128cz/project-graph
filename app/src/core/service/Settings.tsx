@@ -404,9 +404,36 @@ export const settingsSchema = z.object({
         icon: "Palette",
       },
       { type: "item", id: "packEntityToSection", icon: "Box" },
-      { type: "item", id: "createUndirectedEdgeFromEntities", icon: "Asterisk" },
-      { type: "item", id: "createMTUEdgeConvex", icon: "SquareRoundCorner" },
-      { type: "item", id: "addEntitiesToMTUEdge", icon: "Plus" },
+      {
+        type: "sub",
+        id: "mtu-edge-group",
+        label: "多端连线",
+        icon: "SquareRoundCorner",
+        children: [
+          { type: "item", id: "createUndirectedEdgeFromEntities", icon: "Asterisk" },
+          { type: "item", id: "createMTUEdgeConvex", icon: "SquareRoundCorner" },
+          { type: "separator", id: "mtu-edge-membership-sep" },
+          { type: "item", id: "addEntitiesToMTUEdge", icon: "Plus" },
+          { type: "item", id: "toggleMTUEdgeExclusion", icon: "Ban" },
+          { type: "separator", id: "mtu-edge-style-sep" },
+          { type: "item", id: "switchMTUEdgeRenderType", icon: "RefreshCcw" },
+          { type: "item", id: "resetMTUEdgeEndpointLocations", icon: "AlignCenterHorizontal" },
+          {
+            type: "sub",
+            id: "mtu-edge-arrow",
+            label: "切换无向边箭头",
+            icon: "ArrowUpRight",
+            children: [
+              { type: "item", id: "setMTUEdgeArrowOuter", icon: "Maximize2" },
+              { type: "item", id: "setMTUEdgeArrowInner", icon: "Minimize2" },
+              { type: "item", id: "setMTUEdgeArrowNone", icon: "Slash" },
+            ],
+          },
+          { type: "separator", id: "mtu-edge-convert-sep" },
+          { type: "item", id: "switchEdgeToUndirectedEdge", icon: "Spline" },
+          { type: "item", id: "switchUndirectedEdgeToEdge", icon: "MoveUpRight" },
+        ],
+      },
       { type: "item", id: "createTextNodeFromMouseLocation", icon: "TextSelect" },
       { type: "item", id: "createConnectPointFromMouseLocation", icon: "Dot" },
       { type: "item", id: "increaseFontSize", label: "放大字体", icon: "Maximize2" },
@@ -497,7 +524,6 @@ export const settingsSchema = z.object({
       },
       { type: "item", id: "refreshReferenceBlockNode", label: "刷新引用块", icon: "RefreshCcwDot" },
       { type: "item", id: "goToReferenceBlockSource", label: "进入该引用块所在的源头位置", icon: "CornerUpRight" },
-      { type: "item", id: "switchEdgeToUndirectedEdge", label: "转换为无向边", icon: "Spline" },
       { type: "item", id: "switchEdgeToArcEdge", label: "转换为弧形边", icon: "Radius" },
       {
         type: "sub",
@@ -557,21 +583,6 @@ export const settingsSchema = z.object({
           { type: "separator", id: "edge-target-connect-location-sep-4" },
         ],
       },
-      {
-        type: "sub",
-        id: "mtu-edge-arrow",
-        label: "切换无向边箭头",
-        icon: "ArrowUpRight",
-        children: [
-          { type: "item", id: "setMTUEdgeArrowOuter", icon: "Maximize2" },
-          { type: "item", id: "setMTUEdgeArrowInner", icon: "Minimize2" },
-          { type: "item", id: "setMTUEdgeArrowNone", icon: "Slash" },
-        ],
-      },
-      { type: "item", id: "switchMTUEdgeRenderType", icon: "RefreshCcw" },
-      { type: "item", id: "resetMTUEdgeEndpointLocations", label: "重置端点位置到中心", icon: "AlignCenterHorizontal" },
-      { type: "item", id: "toggleMTUEdgeExclusion", icon: "Ban" },
-      { type: "item", id: "switchUndirectedEdgeToEdge", icon: "MoveUpRight" },
       {
         type: "setPenStrokeColor",
         id: "pen-stroke-color",
@@ -1022,6 +1033,7 @@ const mergedContextMenuConfig = mergeGlobalMenuConfig(
 // 检查是否缺少 edge-arrow-type 子菜单或 text-node-border-style 子菜单（旧版本用户）
 // 若缺少，说明是旧配置，直接重置为默认值以保证顺序正确
 const contextMenuNeedsReset =
+  !hasMenuId(savedSettings.contextMenuConfig as GlobalMenuNode[], "mtu-edge-group") ||
   !hasMenuId(mergedContextMenuConfig, "edge-arrow-type") ||
   !hasMenuId(mergedContextMenuConfig, "text-node-border-style");
 const finalContextMenuConfig = contextMenuNeedsReset
