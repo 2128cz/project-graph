@@ -201,12 +201,34 @@ export class MultiTargetUndirectedEdge extends ConnectableAssociation {
   }
 
   public addAssociation(entity: ConnectableEntity): boolean {
-    if (this.associationList.includes(entity)) {
+    const excludedIndex = this.excludedAssociationList.findIndex((node) => node.uuid === entity.uuid);
+    if (excludedIndex >= 0) {
+      this.excludedAssociationList.splice(excludedIndex, 1);
+    }
+    if (this.associationList.some((node) => node.uuid === entity.uuid)) {
       return false;
     }
     this.associationList.push(entity);
     this.rectRates.push(Vector.same(0.5));
     return true;
+  }
+
+  public removeAssociation(entity: ConnectableEntity): boolean {
+    let removed = false;
+    const excludedIndex = this.excludedAssociationList.findIndex((node) => node.uuid === entity.uuid);
+    if (excludedIndex >= 0) {
+      this.excludedAssociationList.splice(excludedIndex, 1);
+      removed = true;
+    }
+    const memberIndex = this.associationList.findIndex((node) => node.uuid === entity.uuid);
+    if (memberIndex >= 0) {
+      this.associationList.splice(memberIndex, 1);
+      if (memberIndex < this.rectRates.length) {
+        this.rectRates.splice(memberIndex, 1);
+      }
+      removed = true;
+    }
+    return removed;
   }
 
   constructor(

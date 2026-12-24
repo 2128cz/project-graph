@@ -14,14 +14,27 @@ vi.mock("@/core/render/canvas2d/renderer", () => ({
   Renderer: { FONT_SIZE: 24, NODE_PADDING: 10 },
 }));
 vi.mock("@/core/service/Settings", () => ({ Settings: { watch: vi.fn() } }));
+vi.mock("@/utils/platform", () => ({
+  isWeb: true,
+  isMobile: false,
+  isDesktop: true,
+  isMac: false,
+  isWindows: false,
+  isLinux: false,
+  isIpad: false,
+  isFrame: false,
+  isTest: true,
+}));
 vi.mock("@/core/service/feedbackService/SoundService", () => ({ SoundService: {} }));
 vi.mock("@/utils/font", () => ({
   getMultiLineTextSize: () => new Vector(20, 20),
   getTextSize: () => new Vector(20, 20),
 }));
 vi.mock("sonner", () => ({ toast: vi.fn() }));
+vi.mock("@/sub/SettingsWindow", () => ({ default: class SettingsWindow {} }));
 
 import { StageManager } from "./StageManager";
+import { DeleteManager } from "./concreteMethods/StageDeleteManager";
 import { ConnectableEntity } from "@/core/stage/stageObject/abstract/ConnectableEntity";
 import { Entity } from "@/core/stage/stageObject/abstract/StageEntity";
 import { CollisionBox } from "@/core/stage/stageObject/collisionBox/collisionBox";
@@ -185,5 +198,77 @@ describe("StageManager.addSelectedEntitiesToMTUEdge", () => {
     expect(edge.rectRates).toHaveLength(3);
     expect(manager.addSelectedEntitiesToMTUEdge()).toBe(0);
     expect(edge.associationList).toHaveLength(3);
+  });
+});
+
+describe("DeleteManager multi-target edge cleanup", () => {
+  function createDeleteManager(stage: object[]) {
+    const stageManager = createStageManager(stage);
+    const project = {
+      stageManager,
+      syncAssociationManager: { onStageObjectDeleted: vi.fn() },
+    };
+    const deleteManager = new DeleteManager(project as never);
+    const removeNode = (node: ConnectableEntity) => {
+      stageManager.delete(node);
+      (
+        deleteManager as unknown as { deleteEntityAfterClearAssociation(entity: ConnectableEntity): void }
+      ).deleteEntityAfterClearAssociation(node);
+    };
+    return { stage, stageManager, removeNode };
+  }
+
+  it("keeps an unselected multi-target edge and removes the deleted node from it", () => {
+    const a = textNode("a", 0, 0);
+    const b = textNode("b", 100, 0);
+    const c = textNode("c", 50, 50);
+    const edge = new MultiTargetUndirectedEdge({} as never, { associationList: [a, b, c], padding: 10 });
+    const { stage, removeNode } = createDeleteManager([a, b, c, edge]);
+
+    removeNode(a);
+
+    expect(stage).toContain(edge);
+    expect(edge.associationList.map((node) => node.uuid)).toEqual(["b", "c"]);
+    expect(edge.rectRates).toHaveLength(2);
+  });
+
+  it("deletes a selected multi-target edge together with the deleted node", () => {
+    const a = textNode("a", 0, 0);
+    const b = textNode("b", 100, 0);
+    const edge = new MultiTargetUndirectedEdge({} as never, { associationList: [a, b], padding: 10 });
+    edge.isSelected = true;
+    const { stage, removeNode } = createDeleteManager([a, b, edge]);
+
+    removeNode(a);
+
+    expect(stage).not.toContain(edge);
+  });
+
+  it("removes excluded-only nodes from an unselected edge without deleting the edge", () => {
+    const a = textNode("a", 0, 0);
+    const b = textNode("b", 100, 0);
+    const c = textNode("c", 50, 50);
+    const edge = new MultiTargetUndirectedEdge({} as never, {
+      associationList: [a, b],
+      excludedAssociationList: [c],
+      padding: 10,
+    });
+    const { stage, removeNode } = createDeleteManager([a, b, c, edge]);
+
+    removeNode(c);
+
+    expect(stage).toContain(edge);
+    expect(edge.associationList.map((node) => node.uuid)).toEqual(["a", "b"]);
+    expect(edge.excludedAssociationList).toEqual([]);
+  });
+
+  it("deletes a multi-target edge once no members remain", () => {
+    const a = textNode("a", 0, 0);
+    const edge = new MultiTargetUndirectedEdge({} as never, { associationList: [a], padding: 10 });
+    const { stage, removeNode } = createDeleteManager([a, edge]);
+
+    removeNode(a);
+
+    expect(stage).not.toContain(edge);
   });
 });
