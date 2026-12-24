@@ -69,6 +69,7 @@ git merge --ff-only graphif/master
 | `feat/self-hosted-server`            | 账户页支持配置自建服务器、内置注册登录并使用系统凭据库持久化会话                                                  | 基于 `master`                                                      |
 | `feat/self-hosted-update`            | 欢迎窗与关于页展示登录的自建服务器客户端更新及下载入口                                                            | **基于 `feat/self-hosted-server`**，需先合并该分支                 |
 | `feat/collaboration`                 | 协作面板/服务、离线合并与冲突处理、元素锁、实时预览与视口同步、本地自动保存、只读保护、附件完整性、保存队列及文案 | 基于 `master`                                                      |
+| `fix/collab-undo-baseline`           | 加入协作时清空本地历史，初始同步操作不进入可撤销栈                                                                | 基于 `feat/collaboration`                                          |
 | `feat/desktop-mcp`                   | 桌面端 MCP 服务、工具桥接、布局引擎可读性与设置界面                                                               | 基于 `master`                                                      |
 | `feat/keybind-hint`                  | 扩展快捷键提示的显示上下文与排序                                                                                  | 基于 `master`                                                      |
 | `feat/canvas-assistant`              | 画布助手 CLI 接口与协作操作 skill、助手笔迹显示修正                                                               | **基于 `feat/collaboration`**，需先合并或上游化协作分支            |
@@ -78,7 +79,7 @@ git merge --ff-only graphif/master
 
 说明：
 
-- 除 `feat/canvas-assistant`、`feat/self-hosted-update`、`fix/mtu-edge-delete-menu` 外，其余功能分支相互独立，可单独合入 `lrss3-dev` 或单独向上游提交 PR。
+- 除 `feat/canvas-assistant`、`feat/self-hosted-update`、`fix/mtu-edge-delete-menu`、`fix/collab-undo-baseline` 外，其余功能分支相互独立，可单独合入 `lrss3-dev` 或单独向上游提交 PR。
 - `feat/canvas-assistant` 依赖 `feat/collaboration` 中新增的舞台映射能力，合并/提 PR 时必须注明前置依赖，并先处理 `feat/collaboration`。
 - `feat/self-hosted-update` 依赖 `feat/self-hosted-server` 中新增的登录会话与自建服务器地址能力，合并顺序为 `feat/self-hosted-server` → `feat/self-hosted-update` → `lrss3-dev`，也需先处理前置依赖。
 - `fix/mtu-edge-delete-menu` 基于 `feat/mtu-edge-exclusion` 并合并了 `feat/mtu-edge-add-nodes`，依赖两个多端连线功能分支，合并顺序为 `feat/mtu-edge-exclusion` → `feat/mtu-edge-add-nodes` → `fix/mtu-edge-delete-menu` → `lrss3-dev`。
