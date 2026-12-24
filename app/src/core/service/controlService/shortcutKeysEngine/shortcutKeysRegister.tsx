@@ -902,6 +902,21 @@ export const allKeyBinds: KeyBindItem[] = [
       project!.stageManager.add(multiTargetUndirectedEdge);
     },
   },
+  {
+    id: "addEntitiesToMTUEdge",
+    defaultKey: "m t u a",
+    icon: Plus,
+    when: whenHasSelectedMTUEdgesAndConnectableEntities,
+    onPress: (project) => {
+      const addedCount = project!.stageManager.addSelectedEntitiesToMTUEdge();
+      if (addedCount > 0) {
+        project!.stageManager.updateReferences();
+        project!.historyManager.recordStep();
+      } else {
+        toast.error("没有可加入的新节点");
+      }
+    },
+  },
 
   /*------- 删除 -------*/
   {

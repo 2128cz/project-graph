@@ -1127,6 +1127,28 @@ export class StageManager {
     return changedCount;
   }
 
+  /**
+   * 将选中的可连接实体加入选中的多端连线
+   * @returns 实际加入的实体数量
+   */
+  addSelectedEntitiesToMTUEdge(): number {
+    const selectedMTUEdges = this.getSelectedAssociations().filter(
+      (association): association is MultiTargetUndirectedEdge => association instanceof MultiTargetUndirectedEdge,
+    );
+    const selectedNodes = this.getSelectedEntities().filter(
+      (entity): entity is ConnectableEntity => entity instanceof ConnectableEntity,
+    );
+    let addedCount = 0;
+    for (const edge of selectedMTUEdges) {
+      for (const node of selectedNodes) {
+        if (edge.addAssociation(node)) {
+          addedCount++;
+        }
+      }
+    }
+    return addedCount;
+  }
+
   addSelectedCREdgeControlPoint() {
     const selectedCREdge = this.getSelectedAssociations().filter((edge) => edge instanceof CubicCatmullRomSplineEdge);
     for (const edge of selectedCREdge) {
