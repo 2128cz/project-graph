@@ -48,6 +48,15 @@ welcome:
   subtitle: Infinite canvas mind mapping software based on graph theory
   openRecentFiles: Open Recent Files
   newUserGuide: Open New User Guide
+  selfHostedUpdate:
+    title: "Client Update Available v{{version}}"
+    sourceAndVersion: "{{serverName}} · Current v{{current}} → Latest v{{latest}}"
+    publishedAt: "Published {{time}}"
+    openDownloadPage: Open Download Page
+    downloadInstaller: Download Installer
+    upToDate: "You are on the latest version v{{version}} from {{serverName}}"
+    checking: Checking server updates…
+    openFailed: Failed to open download link
 
 about:
   updater:

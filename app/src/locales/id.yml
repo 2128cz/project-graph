@@ -37,6 +37,15 @@ welcome:
   bilibili: Bilibili
   qq: Grup QQ
   subtitle: Perangkat Lunak Peta Pikiran Kanvas Tak Terbatas Berbasis Teori Graf
+  selfHostedUpdate:
+    title: "Pembaruan Klien Tersedia v{{version}}"
+    sourceAndVersion: "{{serverName}} · Saat ini v{{current}} → Terbaru v{{latest}}"
+    publishedAt: "Dipublikasikan {{time}}"
+    openDownloadPage: Buka Halaman Unduhan
+    downloadInstaller: Unduh Installer
+    upToDate: "Anda sudah menggunakan versi terbaru v{{version}} dari {{serverName}}"
+    checking: Memeriksa pembaruan server…
+    openFailed: Gagal membuka tautan unduhan
 
 globalMenu:
   file:
