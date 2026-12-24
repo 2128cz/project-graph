@@ -70,22 +70,61 @@ export namespace ConvexHull {
    * 成员点决定基础凸包；位于凸包内部的排除矩形会从最近的凸包边向内切出凹口，
    * 凹口沿排除矩形簇朝向凸包内部的边缘走线，使排除区域落在边界之外。
    */
-  export function computeConvexHullWithExclusions(memberPoints: Vector[], excludedRectangles: Rectangle[]): Vector[] {
+  export function computeConvexHullWithExclusions(
+    memberPoints: Vector[],
+    excludedRectangles: Rectangle[],
+    memberRectangles: Rectangle[] = [],
+  ): Vector[] {
     const hull = computeConvexHull(memberPoints);
     if (hull.length < 3 || excludedRectangles.length === 0) {
       return hull;
     }
 
-    let polygon = normalizeCounterClockwise(hull);
+    let polygon = normalizeCounterClockwise(insertBoundaryPoints(hull, memberPoints));
     for (const cluster of clusterOverlappingRectangles(excludedRectangles)) {
       const clusterPoints = cluster.flatMap(rectangleCorners);
       const clusterHull = normalizeCounterClockwise(computeConvexHull(clusterPoints));
       if (clusterHull.length < 3) continue;
       const clusterCenter = Vector.averageMultiple(clusterPoints);
       if (!isPointInPolygon(clusterCenter, polygon)) continue;
-      polygon = carveBay(polygon, clusterHull);
+      polygon = carveBay(polygon, clusterHull, memberPoints, memberRectangles);
     }
     return polygon;
+  }
+
+  /**
+   * 把位于凸包边上的成员点按顺序插回边中，
+   * 避免后续凹口跨过相邻成员节点导致把成员节点切到凸包外。
+   */
+  function insertBoundaryPoints(hull: Vector[], points: Vector[]): Vector[] {
+    const result: Vector[] = [];
+    for (let i = 0; i < hull.length; i++) {
+      const a = hull[i];
+      const b = hull[(i + 1) % hull.length];
+      result.push(a);
+      const abX = b.x - a.x;
+      const abY = b.y - a.y;
+      const lengthSquared = abX * abX + abY * abY;
+      if (lengthSquared === 0) continue;
+      const tolerance = 1e-6 * Math.max(1, Math.sqrt(lengthSquared));
+      const onEdge: { point: Vector; t: number }[] = [];
+      for (const point of points) {
+        const dx = point.x - a.x;
+        const dy = point.y - a.y;
+        if (Math.abs(abX * dy - abY * dx) > tolerance) continue;
+        const t = (dx * abX + dy * abY) / lengthSquared;
+        if (t <= 1e-9 || t >= 1 - 1e-9) continue;
+        onEdge.push({ point, t });
+      }
+      onEdge.sort((first, second) => first.t - second.t);
+      for (const item of onEdge) {
+        const previous = result[result.length - 1];
+        if (!previous || Math.abs(previous.x - item.point.x) > 1e-9 || Math.abs(previous.y - item.point.y) > 1e-9) {
+          result.push(item.point);
+        }
+      }
+    }
+    return removeDuplicateConsecutivePoints(result);
   }
 
   function rectangleCorners(rectangle: Rectangle): Vector[] {
@@ -185,117 +224,146 @@ export namespace ConvexHull {
     return { point: projected, distanceSquared: dx * dx + dy * dy, t };
   }
 
-  function carveBay(polygon: Vector[], clusterHull: Vector[]): Vector[] {
-    let best:
-      | {
-          edgeIndex: number;
-          entryPoint: Vector;
-          distanceSquared: number;
-        }
-      | undefined;
+  function carveBay(
+    polygon: Vector[],
+    clusterHull: Vector[],
+    memberPoints: Vector[],
+    memberRectangles: Rectangle[],
+  ): Vector[] {
+    const clusterCenter = Vector.averageMultiple(clusterHull);
+    const candidates: { edgeIndex: number; distanceSquared: number; interiorSide: boolean }[] = [];
 
     for (let edgeIndex = 0; edgeIndex < polygon.length; edgeIndex++) {
       const a = polygon[edgeIndex];
       const b = polygon[(edgeIndex + 1) % polygon.length];
+      const interiorSide = cross(a, b, clusterCenter) >= -1e-9;
+      let edgeDistanceSquared = Infinity;
       for (const clusterPoint of clusterHull) {
         const closest = closestPointOnSegment(clusterPoint, a, b);
-        if (!best || closest.distanceSquared < best.distanceSquared) {
-          best = {
-            edgeIndex,
-            entryPoint: closest.point,
-            distanceSquared: closest.distanceSquared,
-          };
+        if (closest.distanceSquared < edgeDistanceSquared) {
+          edgeDistanceSquared = closest.distanceSquared;
         }
       }
+      candidates.push({ edgeIndex, distanceSquared: edgeDistanceSquared, interiorSide });
     }
-    if (!best) return polygon;
+    candidates.sort((first, second) => {
+      if (first.interiorSide !== second.interiorSide) return first.interiorSide ? -1 : 1;
+      return first.distanceSquared - second.distanceSquared;
+    });
 
-    const edgeStart = polygon[best.edgeIndex];
-    const edgeEnd = polygon[(best.edgeIndex + 1) % polygon.length];
-    const edgeX = edgeEnd.x - edgeStart.x;
-    const edgeY = edgeEnd.y - edgeStart.y;
-    const edgeLength = Math.hypot(edgeX, edgeY);
-    if (edgeLength === 0) return polygon;
-
-    const directionX = edgeX / edgeLength;
-    const directionY = edgeY / edgeLength;
-    const entryT = best.entryPoint.subtract(edgeStart).dot(new Vector(directionX, directionY)) / edgeLength;
-    const entryX = edgeStart.x + directionX * entryT * edgeLength;
-    const entryY = edgeStart.y + directionY * entryT * edgeLength;
-
-    const clusterBounds = Rectangle.getBoundingRectangle(
-      clusterHull.map((point) => new Rectangle(point, Vector.getZero())),
-    );
-    const mouthHalfWidth = Math.min(edgeLength * 0.2, clusterBounds.size.x * 0.2, clusterBounds.size.y * 0.2);
-    const mouthOffset = mouthHalfWidth / edgeLength;
-    const startT = Math.max(0, entryT - mouthOffset);
-    const endT = Math.min(1, entryT + mouthOffset);
-    const mouthPointA = new Vector(
-      edgeStart.x + directionX * startT * edgeLength,
-      edgeStart.y + directionY * startT * edgeLength,
-    );
-    const mouthPointB = new Vector(
-      edgeStart.x + directionX * endT * edgeLength,
-      edgeStart.y + directionY * endT * edgeLength,
-    );
-    const entryPoint = new Vector(entryX, entryY);
-
-    const nearestVertexIndex = (target: Vector, excludedIndex?: number): number => {
-      let bestIndex = -1;
-      let bestDistanceSquared = Infinity;
-      for (let i = 0; i < clusterHull.length; i++) {
-        if (i === excludedIndex) continue;
-        const dx = clusterHull[i].x - target.x;
-        const dy = clusterHull[i].y - target.y;
-        const distanceSquared = dx * dx + dy * dy;
-        if (distanceSquared < bestDistanceSquared) {
-          bestDistanceSquared = distanceSquared;
-          bestIndex = i;
-        }
+    for (const candidate of candidates) {
+      const carved = tryCarveBayAtEdge(polygon, candidate.edgeIndex, clusterHull, memberRectangles);
+      if (!carved) continue;
+      const candidateCenter = Vector.averageMultiple(clusterHull);
+      if (isPointInPolygon(candidateCenter, carved)) continue;
+      if (memberPoints.every((point) => isPointInPolygon(point, carved))) {
+        return carved;
       }
-      return bestIndex;
-    };
-
-    const firstIndex = nearestVertexIndex(mouthPointA);
-    const secondIndex = nearestVertexIndex(mouthPointB, firstIndex === -1 ? undefined : firstIndex);
-    if (firstIndex === -1 || secondIndex === -1) return polygon;
-
-    const forwardPath = buildClusterPath(clusterHull, firstIndex, secondIndex, 1);
-    const backwardPath = buildClusterPath(clusterHull, firstIndex, secondIndex, -1);
-    const path =
-      averageDistanceToPoint(forwardPath, entryPoint) >= averageDistanceToPoint(backwardPath, entryPoint)
-        ? forwardPath
-        : backwardPath;
-
-    const result: Vector[] = [];
-    for (let i = 0; i <= best.edgeIndex; i++) {
-      result.push(polygon[i]);
     }
-    result.push(mouthPointA, ...path, mouthPointB);
-    for (let i = best.edgeIndex + 1; i < polygon.length; i++) {
-      result.push(polygon[i]);
-    }
-    return removeDuplicateConsecutivePoints(result);
+    return polygon;
   }
 
-  function buildClusterPath(clusterHull: Vector[], startIndex: number, endIndex: number, step: 1 | -1): Vector[] {
+  function tryCarveBayAtEdge(
+    polygon: Vector[],
+    edgeIndex: number,
+    clusterHull: Vector[],
+    memberRectangles: Rectangle[],
+  ): Vector[] | null {
+    const edgeStart = polygon[edgeIndex];
+    const edgeEnd = polygon[(edgeIndex + 1) % polygon.length];
+    const firstTangentIndex = findTangentIndex(edgeStart, clusterHull, "outgoing");
+    const secondTangentIndex = findTangentIndex(edgeEnd, clusterHull, "incoming");
+    if (firstTangentIndex === -1 || secondTangentIndex === -1) return null;
+
     const path: Vector[] = [];
-    let index = startIndex;
+    let index = firstTangentIndex;
     path.push(clusterHull[index]);
-    while (index !== endIndex) {
-      index = (index + step + clusterHull.length) % clusterHull.length;
+    while (index !== secondTangentIndex) {
+      index = (index - 1 + clusterHull.length) % clusterHull.length;
       path.push(clusterHull[index]);
     }
-    return path;
+
+    const newSegments: [Vector, Vector][] = [[edgeStart, path[0]]];
+    for (let i = 0; i < path.length - 1; i++) {
+      newSegments.push([path[i], path[i + 1]]);
+    }
+    newSegments.push([path[path.length - 1], edgeEnd]);
+    if (
+      memberRectangles.some((rectangle) =>
+        newSegments.some(([start, end]) => segmentIntersectsRectangleInterior(start, end, rectangle)),
+      )
+    ) {
+      return null;
+    }
+
+    const result: Vector[] = [];
+    for (let i = 0; i <= edgeIndex; i++) {
+      result.push(polygon[i]);
+    }
+    result.push(...path);
+    for (let i = edgeIndex + 1; i < polygon.length; i++) {
+      result.push(polygon[i]);
+    }
+    const cleaned = removeDuplicateConsecutivePoints(result);
+    if (cleaned.length < 3 || signedArea(cleaned) <= 0) return null;
+    return cleaned;
   }
 
-  function averageDistanceToPoint(points: Vector[], point: Vector): number {
-    if (points.length === 0) return 0;
-    let total = 0;
-    for (const item of points) {
-      total += item.distance(point);
+  function segmentIntersectsRectangleInterior(start: Vector, end: Vector, rectangle: Rectangle): boolean {
+    const eps = 1e-6;
+    const left = rectangle.left + eps;
+    const right = rectangle.right - eps;
+    const top = rectangle.top + eps;
+    const bottom = rectangle.bottom - eps;
+    if (left >= right || top >= bottom) return false;
+    const dx = end.x - start.x;
+    const dy = end.y - start.y;
+    let t0 = 0;
+    let t1 = 1;
+    const p = [-dx, dx, -dy, dy];
+    const q = [start.x - left, right - start.x, start.y - top, bottom - start.y];
+    for (let i = 0; i < 4; i++) {
+      if (Math.abs(p[i]) < 1e-12) {
+        if (q[i] < 0) return false;
+        continue;
+      }
+      const ratio = q[i] / p[i];
+      if (p[i] < 0) {
+        if (ratio > t1) return false;
+        if (ratio > t0) t0 = ratio;
+      } else {
+        if (ratio < t0) return false;
+        if (ratio < t1) t1 = ratio;
+      }
     }
-    return total / points.length;
+    return t0 < t1;
+  }
+
+  /**
+   * 找到簇顶点中与锚点构成切线的那一个，保证簇位于边界的凸包外侧（右侧）。
+   * outgoing: 边界方向为 anchor -> q；incoming: 边界方向为 q -> anchor。
+   */
+  function findTangentIndex(anchor: Vector, clusterHull: Vector[], mode: "outgoing" | "incoming"): number {
+    const tolerance = 1e-6;
+    let fallbackIndex = -1;
+    let fallbackDistanceSquared = Infinity;
+    for (let i = 0; i < clusterHull.length; i++) {
+      const candidate = clusterHull[i];
+      const dx = candidate.x - anchor.x;
+      const dy = candidate.y - anchor.y;
+      const distanceSquared = dx * dx + dy * dy;
+      if (distanceSquared < fallbackDistanceSquared) {
+        fallbackDistanceSquared = distanceSquared;
+        fallbackIndex = i;
+      }
+      const isTangent = clusterHull.every((point) =>
+        mode === "outgoing"
+          ? cross(anchor, candidate, point) <= tolerance
+          : cross(candidate, anchor, point) <= tolerance,
+      );
+      if (isTangent) return i;
+    }
+    return fallbackIndex;
   }
 
   function removeDuplicateConsecutivePoints(points: Vector[]): Vector[] {
