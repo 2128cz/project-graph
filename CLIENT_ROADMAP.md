@@ -133,7 +133,7 @@ pnpm install --offline --frozen-lockfile
 
 每次 `lrss3-dev` 完成一轮更新后，按以下顺序发布：
 
-1. 更新 `app/src-tauri/tauri.conf.json` 的 `version`，自建服务器测试包使用短后缀 `-rem<递增序号>`，单独提交。
+1. 更新 `app/src-tauri/tauri.conf.json` 的 `version`，自建服务器测试包使用短后缀 `-r<递增序号>`（例如 `4.3.8-r10`），单独提交。
 2. 推送 `lrss3-dev` 到 `github` 与 `gitea`。
 3. 确认当前分支是 `lrss3-dev` 后构建安装包。
 4. 上传安装包到自建服务器下载列表（管理员后台或 `PUT /api/admin/releases/<filename>?notes=...`），填写面向用户的更新说明。
