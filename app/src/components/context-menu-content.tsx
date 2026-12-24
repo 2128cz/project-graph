@@ -178,6 +178,7 @@ export default function MyContextMenuContent() {
 
   const isConfigVisible = (it: ContextMenuConfigItem): boolean => {
     if (it.visible === false) return false;
+    if (it.requireSelection && p.stageManager.getSelectedStageObjects().length === 0) return false;
     if (it.type === "separator") return true;
     if (it.type === "setColorForSelected") {
       return p.stageManager.getSelectedStageObjects().some((obj) => "color" in obj);

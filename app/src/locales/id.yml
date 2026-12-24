@@ -154,6 +154,20 @@ contextMenu:
   switchMTUEdgeRenderType: Alihkan Jenis Render
   toggleMTUEdgeExclusion: Alihkan Status Pengecualian
   convertToDirectedEdge: Konversi ke Garis Berarah
+  menuCreate: Buat
+  menuTextNode: Node Teks
+  menuTextStyle: Gaya Teks
+  menuSection: Section
+  menuNodeConnect: Koneksi Node
+  menuSelectMove: Pilih & Pindah
+  menuTree: Pohon & Buat
+  menuAi: Buat dengan AI
+  menuEdge: Garis
+  menuImage: Gambar
+  menuAlign: Ratakan & Tata Letak
+  menuColor: Atur Warna
+  menuReference: Referensi & Tautan
+  menuExport: Ekspor
   mtuEdge:
     groupName: Garis Multi-Target
     typeConvex: Convex Hull

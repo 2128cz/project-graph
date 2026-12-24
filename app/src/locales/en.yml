@@ -1275,6 +1275,20 @@ contextMenu:
   switchMTUEdgeRenderType: Switch Render Type
   toggleMTUEdgeExclusion: Toggle Exclusion
   convertToDirectedEdge: Convert to Directed Edge
+  menuCreate: Create
+  menuTextNode: Text Node
+  menuTextStyle: Text Style
+  menuSection: Section
+  menuNodeConnect: Node Connections
+  menuSelectMove: Select & Move
+  menuTree: Tree & Generate
+  menuAi: AI Generate
+  menuEdge: Edges
+  menuImage: Image
+  menuAlign: Align & Layout
+  menuColor: Color Adjust
+  menuReference: References & Links
+  menuExport: Export
   mtuEdge:
     groupName: Multi-Target Edge
     typeConvex: Convex Hull

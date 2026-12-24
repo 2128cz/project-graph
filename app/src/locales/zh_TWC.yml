@@ -203,6 +203,20 @@ contextMenu:
   switchMTUEdgeRenderType: 切換渲染形態
   toggleMTUEdgeExclusion: 切換排除狀態
   convertToDirectedEdge: 轉換為有向邊
+  menuCreate: 建立
+  menuTextNode: 文字節點
+  menuTextStyle: 文字樣式
+  menuSection: 分組框
+  menuNodeConnect: 節點連線
+  menuSelectMove: 選取與移動
+  menuTree: 樹形與生成
+  menuAi: AI 生成
+  menuEdge: 連線
+  menuImage: 圖片
+  menuAlign: 對齊與佈局
+  menuColor: 顏色調整
+  menuReference: 引用與連結
+  menuExport: 匯出
   mtuEdge:
     groupName: 多端連線
     typeConvex: 凸包

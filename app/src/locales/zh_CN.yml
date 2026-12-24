@@ -166,6 +166,20 @@ contextMenu:
   switchMTUEdgeRenderType: 切换渲染形态
   toggleMTUEdgeExclusion: 切换排除状态
   convertToDirectedEdge: 转换为有向边
+  menuCreate: 创建
+  menuTextNode: 文本节点
+  menuTextStyle: 文本样式
+  menuSection: 分组框
+  menuNodeConnect: 节点连接
+  menuSelectMove: 选择与移动
+  menuTree: 树形与生成
+  menuAi: AI 生成
+  menuEdge: 连线
+  menuImage: 图片
+  menuAlign: 对齐与布局
+  menuColor: 颜色调整
+  menuReference: 引用与链接
+  menuExport: 导出
   mtuEdge:
     groupName: 多端连线
     typeConvex: 凸包
