@@ -175,6 +175,34 @@ contextMenu:
   switchMTUEdgeRenderType: 切换渲染形态
   toggleMTUEdgeExclusion: 切换排除状态
   convertToDirectedEdge: 转换为有向边
+  menuCreate: 创建
+  menuTextNode: 文本节点
+  menuTextStyle: 文本样式
+  menuSection: 分组框
+  menuNodeConnect: 节点连接
+  menuSelectMove: 选择与移动
+  menuTree: 树形与生成
+  menuAi: AI 生成
+  menuEdge: 连线
+  menuImage: 图片
+  menuAlign: 对齐与布局
+  menuColor: 颜色调整
+  menuReference: 引用与链接
+  menuExport: 导出
+  mtuEdge:
+    groupName: 多端连线
+    typeConvex: 凸包
+    typeLine: 多段线
+    typeCircle: 圆形框选
+    addNodes: "将节点加入{{type}}"
+    removeNodes: "将节点移出{{type}}"
+    toggleExclusion: "切换{{type}}排除状态"
+    switchRenderType: "切换{{type}}渲染形态"
+    renderTypeMenu: "渲染形态：{{type}}"
+    cycleRenderType: 循环切换渲染形态
+    resetEndpoint: "重置{{type}}端点位置到中心"
+    arrowMenu: "切换{{type}}箭头"
+    convertToDirected: "将{{type}}转换为有向边"
   editUrlNodeLink: 编辑URL节点的链接
   confirm: 确定
   cancel: 取消
@@ -1630,6 +1658,22 @@ keyBinds:
       选中一个多端连线（凸包、放射线或圆形）以及若干节点后按下
       会将选中的节点追加到已有的多端连线中
       也可以在多端连线和节点同时选中时通过右键菜单执行
+  removeEntitiesFromMTUEdge:
+    title: 将选中节点移出多端连线
+    description: |
+      选中一个多端连线（凸包、放射线或圆形）以及若干节点后按下
+      会将选中的节点从已有的多端连线中移出
+      多端连线至少需要保留两个成员节点
+      也可以在多端连线和节点同时选中时通过右键菜单执行
+  setMTUEdgeRenderTypeLine:
+    title: 切换为多段线形态
+    description: 将选中的多端连线渲染形态设置为多段线
+  setMTUEdgeRenderTypeConvex:
+    title: 切换为凸包形态
+    description: 将选中的多端连线渲染形态设置为凸包
+  setMTUEdgeRenderTypeCircle:
+    title: 切换为圆形框选形态
+    description: 将选中的多端连线渲染形态设置为圆形框选
   packEntityToSection:
     title: 将选中的实体打包到分组框中
     description: |

@@ -203,13 +203,21 @@ export class DeleteManager {
           visitedAssociations.add(edge.uuid);
         }
       } else if (edge instanceof MultiTargetUndirectedEdge) {
-        const excludedIndex = edge.excludedAssociationList.findIndex((node) => node.uuid === entity.uuid);
-        if (excludedIndex >= 0) {
-          edge.excludedAssociationList.splice(excludedIndex, 1);
-        }
-        if (edge.associationList.includes(entity) && visitedAssociations.has(edge.uuid) === false) {
-          prepareDeleteAssociation.push(edge);
-          visitedAssociations.add(edge.uuid);
+        const containsEntity =
+          edge.associationList.some((node) => node.uuid === entity.uuid) ||
+          edge.excludedAssociationList.some((node) => node.uuid === entity.uuid);
+        if (!containsEntity) continue;
+        if (edge.isSelected) {
+          if (visitedAssociations.has(edge.uuid) === false) {
+            prepareDeleteAssociation.push(edge);
+            visitedAssociations.add(edge.uuid);
+          }
+        } else {
+          edge.removeAssociation(entity);
+          if (edge.associationList.length === 0 && visitedAssociations.has(edge.uuid) === false) {
+            prepareDeleteAssociation.push(edge);
+            visitedAssociations.add(edge.uuid);
+          }
         }
       }
     }

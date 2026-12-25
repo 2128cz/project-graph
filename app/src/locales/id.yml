@@ -163,6 +163,34 @@ contextMenu:
   switchMTUEdgeRenderType: Alihkan Jenis Render
   toggleMTUEdgeExclusion: Alihkan Status Pengecualian
   convertToDirectedEdge: Konversi ke Garis Berarah
+  menuCreate: Buat
+  menuTextNode: Node Teks
+  menuTextStyle: Gaya Teks
+  menuSection: Section
+  menuNodeConnect: Koneksi Node
+  menuSelectMove: Pilih & Pindah
+  menuTree: Pohon & Buat
+  menuAi: Buat dengan AI
+  menuEdge: Garis
+  menuImage: Gambar
+  menuAlign: Ratakan & Tata Letak
+  menuColor: Atur Warna
+  menuReference: Referensi & Tautan
+  menuExport: Ekspor
+  mtuEdge:
+    groupName: Garis Multi-Target
+    typeConvex: Convex Hull
+    typeLine: Polyline
+    typeCircle: Lingkaran
+    addNodes: "Tambahkan Node ke {{type}}"
+    removeNodes: "Hapus Node dari {{type}}"
+    toggleExclusion: "Alihkan Pengecualian {{type}}"
+    switchRenderType: "Alihkan Jenis Render {{type}}"
+    renderTypeMenu: "Jenis Render: {{type}}"
+    cycleRenderType: Ganti Jenis Render Bergiliran
+    resetEndpoint: "Atur Ulang Posisi Ujung {{type}}"
+    arrowMenu: "Alihkan Panah {{type}}"
+    convertToDirected: "Konversi {{type}} ke Garis Berarah"
   editUrlNodeLink: Edit Tautan Node URL
   confirm: OK
   cancel: Batal
@@ -1924,6 +1952,22 @@ keyBinds:
       Pilih garis multi-target yang sudah ada (convex hull, garis radial, atau lingkaran) dan beberapa node lalu tekan
       untuk menambahkan node yang dipilih ke garis multi-target tersebut
       Anda juga dapat menjalankannya dari menu klik kanan saat garis multi-target dan node dipilih bersamaan
+  removeEntitiesFromMTUEdge:
+    title: Hapus Node yang Dipilih dari Garis Multi-Target
+    description: |
+      Pilih garis multi-target yang sudah ada (convex hull, garis radial, atau lingkaran) dan beberapa node lalu tekan
+      untuk menghapus node yang dipilih dari garis multi-target tersebut
+      Garis multi-target harus mempertahankan setidaknya dua node anggota
+      Anda juga dapat menjalankannya dari menu klik kanan saat garis multi-target dan node dipilih bersamaan
+  setMTUEdgeRenderTypeLine:
+    title: Ganti ke Polyline
+    description: Atur jenis render garis multi-target yang dipilih ke polyline
+  setMTUEdgeRenderTypeConvex:
+    title: Ganti ke Convex Hull
+    description: Atur jenis render garis multi-target yang dipilih ke convex hull
+  setMTUEdgeRenderTypeCircle:
+    title: Ganti ke Lingkaran
+    description: Atur jenis render garis multi-target yang dipilih ke lingkaran
   packEntityToSection:
     title: Kemas Entitas yang Dipilih ke dalam Kotak Section
     description: |

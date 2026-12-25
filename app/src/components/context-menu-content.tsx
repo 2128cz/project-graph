@@ -11,6 +11,7 @@ import { KeyBindsUI } from "@/core/service/controlService/shortcutKeysEngine/Key
 import { allKeyBinds } from "@/core/service/controlService/shortcutKeysEngine/shortcutKeysRegister";
 import { ColorManager } from "@/core/service/feedbackService/ColorManager";
 import { Settings } from "@/core/service/Settings";
+import { MultiTargetUndirectedEdge } from "@/core/stage/stageObject/association/MutiTargetUndirectedEdge";
 import { activeResourceTabAtom } from "@/state";
 import ColorPaletteWindow from "@/sub/ColorPaletteWindow";
 import ColorWindow from "@/sub/ColorWindow";
@@ -126,7 +127,52 @@ export default function MyContextMenuContent() {
   };
 
   const getItemTitle = (itemId: string, label?: string) =>
-    label || tKeyBind(`${itemId}.title`, { defaultValue: t(itemId, { defaultValue: itemId }) });
+    getDynamicMTUTitle(itemId) ||
+    label ||
+    tKeyBind(`${itemId}.title`, { defaultValue: t(itemId, { defaultValue: itemId }) });
+
+  const selectedMTURenderTypes = new Set(
+    p.stageManager
+      .getSelectedAssociations()
+      .filter(
+        (association): association is MultiTargetUndirectedEdge => association instanceof MultiTargetUndirectedEdge,
+      )
+      .map((association) => association.renderType),
+  );
+  const selectedMTURenderType = selectedMTURenderTypes.size === 1 ? [...selectedMTURenderTypes][0] : null;
+  const mtuTypeName =
+    selectedMTURenderType === "convex"
+      ? t("mtuEdge.typeConvex")
+      : selectedMTURenderType === "line"
+        ? t("mtuEdge.typeLine")
+        : selectedMTURenderType === "circle"
+          ? t("mtuEdge.typeCircle")
+          : t("mtuEdge.groupName");
+
+  function getDynamicMTUTitle(itemId: string): string | undefined {
+    switch (itemId) {
+      case "mtu-edge-group":
+        return mtuTypeName;
+      case "mtu-edge-arrow":
+        return t("mtuEdge.arrowMenu", { type: mtuTypeName });
+      case "addEntitiesToMTUEdge":
+        return t("mtuEdge.addNodes", { type: mtuTypeName });
+      case "removeEntitiesFromMTUEdge":
+        return t("mtuEdge.removeNodes", { type: mtuTypeName });
+      case "toggleMTUEdgeExclusion":
+        return t("mtuEdge.toggleExclusion", { type: mtuTypeName });
+      case "mtu-edge-render-type":
+        return t("mtuEdge.renderTypeMenu", { type: mtuTypeName });
+      case "switchMTUEdgeRenderType":
+        return t("mtuEdge.cycleRenderType");
+      case "resetMTUEdgeEndpointLocations":
+        return t("mtuEdge.resetEndpoint", { type: mtuTypeName });
+      case "switchUndirectedEdgeToEdge":
+        return t("mtuEdge.convertToDirected", { type: mtuTypeName });
+      default:
+        return undefined;
+    }
+  }
 
   const checkVisible = (itemId: string) => {
     const kb = allKeyBinds.find((k) => k.id === itemId);
@@ -136,6 +182,7 @@ export default function MyContextMenuContent() {
 
   const isConfigVisible = (it: ContextMenuConfigItem): boolean => {
     if (it.visible === false) return false;
+    if (it.requireSelection && p.stageManager.getSelectedStageObjects().length === 0) return false;
     if (it.type === "separator") return true;
     if (it.type === "setColorForSelected") {
       return p.stageManager.getSelectedStageObjects().some((obj) => "color" in obj);

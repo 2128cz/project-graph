@@ -175,6 +175,34 @@ contextMenu:
   switchMTUEdgeRenderType: 切換渲染形態
   toggleMTUEdgeExclusion: 切換排除狀態
   convertToDirectedEdge: 轉換為有向邊
+  menuCreate: 創建
+  menuTextNode: 文本節點
+  menuTextStyle: 文本樣式
+  menuSection: 分組框
+  menuNodeConnect: 節點連接
+  menuSelectMove: 選擇與移動
+  menuTree: 樹形與生成
+  menuAi: AI 生成
+  menuEdge: 連線
+  menuImage: 圖片
+  menuAlign: 對齊與佈局
+  menuColor: 顏色調整
+  menuReference: 引用與鏈接
+  menuExport: 導出
+  mtuEdge:
+    groupName: 多端連線
+    typeConvex: 凸包
+    typeLine: 多段線
+    typeCircle: 圓形框選
+    addNodes: "將節點加入{{type}}"
+    removeNodes: "將節點移出{{type}}"
+    toggleExclusion: "切換{{type}}排除狀態"
+    switchRenderType: "切換{{type}}渲染形態"
+    renderTypeMenu: "渲染形態：{{type}}"
+    cycleRenderType: 循環切換渲染形態
+    resetEndpoint: "重置{{type}}端點位置到中心"
+    arrowMenu: "切換{{type}}箭頭"
+    convertToDirected: "將{{type}}轉換為有向邊"
   editUrlNodeLink: 編輯URL節點的鏈接
   confirm: 確定
   cancel: 取消
@@ -1257,10 +1285,10 @@ settings:
       開啟後，選中物體的碰撞箱邊框粗細會根據縮放自動調整。
       關閉後，所有連線將使用固定粗細。
   showKeyBindHint:
-    title: 按下快捷鍵修飾鍵後顯示匹配的快捷鍵提示
+    title: 顯示快捷鍵提示
     description: |
-      開啟後，當按下 Ctrl/Alt/Shift/Win（Windows）或 ⌘/⌥/⇧/⌃（Mac）等修飾鍵時，會顯示匹配的快捷鍵提示。
-      按住修飾鍵不放可查看第一頁快捷鍵，鬆開後再次按下可翻頁查看更多。
+      按住修飾鍵時顯示當前可用的匹配快捷鍵；選中節點或連線時，持續顯示可順序按下的快捷鍵操作。
+      快捷鍵按使用頻率排序，按下前綴後繼續顯示後續操作，無後續操作時隱藏。
   showEditModeHint:
     title: 文本節點編輯模式提示
     description: |
@@ -1630,6 +1658,22 @@ keyBinds:
       選中一個多端連線（凸包、放射線或圓形）以及若干節點後按下
       會將選中的節點追加到已有的多端連線中
       也可以在多端連線和節點同時選中時通過右鍵菜單執行
+  removeEntitiesFromMTUEdge:
+    title: 將選中節點移出多端連線
+    description: |
+      選中一個多端連線（凸包、放射線或圓形）以及若干節點後按下
+      會將選中的節點從已有的多端連線中移出
+      多端連線至少需要保留兩個成員節點
+      也可以在多端連線和節點同時選中時通過右鍵菜單執行
+  setMTUEdgeRenderTypeLine:
+    title: 切換為多段線形態
+    description: 將選中的多端連線渲染形態設置為多段線
+  setMTUEdgeRenderTypeConvex:
+    title: 切換為凸包形態
+    description: 將選中的多端連線渲染形態設置為凸包
+  setMTUEdgeRenderTypeCircle:
+    title: 切換為圓形框選形態
+    description: 將選中的多端連線渲染形態設置為圓形框選
   packEntityToSection:
     title: 將選中的實體打包到分組框中
     description: |

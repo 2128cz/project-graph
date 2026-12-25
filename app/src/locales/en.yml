@@ -1286,6 +1286,34 @@ contextMenu:
   switchMTUEdgeRenderType: Switch Render Type
   toggleMTUEdgeExclusion: Toggle Exclusion
   convertToDirectedEdge: Convert to Directed Edge
+  menuCreate: Create
+  menuTextNode: Text Node
+  menuTextStyle: Text Style
+  menuSection: Section
+  menuNodeConnect: Node Connections
+  menuSelectMove: Select & Move
+  menuTree: Tree & Generate
+  menuAi: AI Generate
+  menuEdge: Edges
+  menuImage: Image
+  menuAlign: Align & Layout
+  menuColor: Color Adjust
+  menuReference: References & Links
+  menuExport: Export
+  mtuEdge:
+    groupName: Multi-Target Edge
+    typeConvex: Convex Hull
+    typeLine: Polyline
+    typeCircle: Circle
+    addNodes: "Add Nodes to {{type}}"
+    removeNodes: "Remove Nodes from {{type}}"
+    toggleExclusion: "Toggle {{type}} Exclusion"
+    switchRenderType: "Switch {{type}} Render Type"
+    renderTypeMenu: "Render Type: {{type}}"
+    cycleRenderType: Cycle Render Type
+    resetEndpoint: "Reset {{type}} Endpoint Positions"
+    arrowMenu: "Switch {{type}} Arrows"
+    convertToDirected: "Convert {{type}} to Directed Edge"
   editUrlNodeLink: Edit URL Node Link
   confirm: OK
   cancel: Cancel
@@ -1582,6 +1610,22 @@ keyBinds:
       Select an existing multi-target edge (convex hull, radial lines or circle) and some nodes, then press this shortcut
       to append the selected nodes to the existing multi-target edge
       You can also run it from the right-click menu when the multi-target edge and nodes are selected together
+  removeEntitiesFromMTUEdge:
+    title: Remove Selected Nodes from Multi-Target Edge
+    description: |
+      Select an existing multi-target edge (convex hull, radial lines or circle) and some nodes, then press this shortcut
+      to remove the selected nodes from the existing multi-target edge
+      A multi-target edge must keep at least two member nodes
+      You can also run it from the right-click menu when the multi-target edge and nodes are selected together
+  setMTUEdgeRenderTypeLine:
+    title: Switch to Polyline
+    description: Set the render type of selected multi-target edges to polyline
+  setMTUEdgeRenderTypeConvex:
+    title: Switch to Convex Hull
+    description: Set the render type of selected multi-target edges to convex hull
+  setMTUEdgeRenderTypeCircle:
+    title: Switch to Circle
+    description: Set the render type of selected multi-target edges to circle
   setSelectedEdgesToDashed:
     title: Set Selected Edges to Dashed
     description: |

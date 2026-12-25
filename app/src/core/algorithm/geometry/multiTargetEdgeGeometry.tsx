@@ -17,16 +17,21 @@ export interface MultiTargetEdgeConvexBoundaryOptions {
 
 export function computeMultiTargetEdgeConvexBoundary(options: MultiTargetEdgeConvexBoundaryOptions): Vector[] {
   const memberPoints: Vector[] = [];
+  const memberRectangles: Rectangle[] = [];
   for (const node of options.associationList) {
-    pushRectanglePoints(memberPoints, node.collisionBox.getRectangle().expandFromCenter(options.padding));
+    const rectangle = node.collisionBox.getRectangle().expandFromCenter(options.padding);
+    memberRectangles.push(rectangle);
+    pushRectanglePoints(memberPoints, rectangle);
   }
   if (options.textRectangle) {
-    pushRectanglePoints(memberPoints, options.textRectangle.expandFromCenter(options.padding));
+    const rectangle = options.textRectangle.expandFromCenter(options.padding);
+    memberRectangles.push(rectangle);
+    pushRectanglePoints(memberPoints, rectangle);
   }
   const excludedRectangles = (options.excludedAssociationList ?? []).map((node) =>
     node.collisionBox.getRectangle().expandFromCenter(options.padding),
   );
-  return ConvexHull.computeConvexHullWithExclusions(memberPoints, excludedRectangles);
+  return ConvexHull.computeConvexHullWithExclusions(memberPoints, excludedRectangles, memberRectangles);
 }
 
 function pushRectanglePoints(points: Vector[], rectangle: Rectangle): void {
