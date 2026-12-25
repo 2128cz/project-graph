@@ -161,8 +161,10 @@ export default function MyContextMenuContent() {
         return t("mtuEdge.removeNodes", { type: mtuTypeName });
       case "toggleMTUEdgeExclusion":
         return t("mtuEdge.toggleExclusion", { type: mtuTypeName });
+      case "mtu-edge-render-type":
+        return t("mtuEdge.renderTypeMenu", { type: mtuTypeName });
       case "switchMTUEdgeRenderType":
-        return t("mtuEdge.switchRenderType", { type: mtuTypeName });
+        return t("mtuEdge.cycleRenderType");
       case "resetMTUEdgeEndpointLocations":
         return t("mtuEdge.resetEndpoint", { type: mtuTypeName });
       case "switchUndirectedEdgeToEdge":

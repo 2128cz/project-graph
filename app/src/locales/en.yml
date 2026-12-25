@@ -1298,6 +1298,8 @@ contextMenu:
     removeNodes: "Remove Nodes from {{type}}"
     toggleExclusion: "Toggle {{type}} Exclusion"
     switchRenderType: "Switch {{type}} Render Type"
+    renderTypeMenu: "Render Type: {{type}}"
+    cycleRenderType: Cycle Render Type
     resetEndpoint: "Reset {{type}} Endpoint Positions"
     arrowMenu: "Switch {{type}} Arrows"
     convertToDirected: "Convert {{type}} to Directed Edge"
@@ -1604,6 +1606,15 @@ keyBinds:
       to remove the selected nodes from the existing multi-target edge
       A multi-target edge must keep at least two member nodes
       You can also run it from the right-click menu when the multi-target edge and nodes are selected together
+  setMTUEdgeRenderTypeLine:
+    title: Switch to Polyline
+    description: Set the render type of selected multi-target edges to polyline
+  setMTUEdgeRenderTypeConvex:
+    title: Switch to Convex Hull
+    description: Set the render type of selected multi-target edges to convex hull
+  setMTUEdgeRenderTypeCircle:
+    title: Switch to Circle
+    description: Set the render type of selected multi-target edges to circle
   setSelectedEdgesToDashed:
     title: Set Selected Edges to Dashed
     description: |

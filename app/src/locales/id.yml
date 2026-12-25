@@ -177,6 +177,8 @@ contextMenu:
     removeNodes: "Hapus Node dari {{type}}"
     toggleExclusion: "Alihkan Pengecualian {{type}}"
     switchRenderType: "Alihkan Jenis Render {{type}}"
+    renderTypeMenu: "Jenis Render: {{type}}"
+    cycleRenderType: Ganti Jenis Render Bergiliran
     resetEndpoint: "Atur Ulang Posisi Ujung {{type}}"
     arrowMenu: "Alihkan Panah {{type}}"
     convertToDirected: "Konversi {{type}} ke Garis Berarah"
@@ -1946,6 +1948,15 @@ keyBinds:
       untuk menghapus node yang dipilih dari garis multi-target tersebut
       Garis multi-target harus mempertahankan setidaknya dua node anggota
       Anda juga dapat menjalankannya dari menu klik kanan saat garis multi-target dan node dipilih bersamaan
+  setMTUEdgeRenderTypeLine:
+    title: Ganti ke Polyline
+    description: Atur jenis render garis multi-target yang dipilih ke polyline
+  setMTUEdgeRenderTypeConvex:
+    title: Ganti ke Convex Hull
+    description: Atur jenis render garis multi-target yang dipilih ke convex hull
+  setMTUEdgeRenderTypeCircle:
+    title: Ganti ke Lingkaran
+    description: Atur jenis render garis multi-target yang dipilih ke lingkaran
   packEntityToSection:
     title: Kemas Entitas yang Dipilih ke dalam Kotak Section
     description: |

@@ -572,7 +572,19 @@ export const settingsSchema = z.object({
           { type: "item", id: "removeEntitiesFromMTUEdge", icon: "CircleMinus" },
           { type: "item", id: "toggleMTUEdgeExclusion", icon: "Ban" },
           { type: "separator", id: "mtu-edge-style-sep" },
-          { type: "item", id: "switchMTUEdgeRenderType", icon: "RefreshCcw" },
+          {
+            type: "sub",
+            id: "mtu-edge-render-type",
+            label: "渲染形态",
+            icon: "Shapes",
+            children: [
+              { type: "item", id: "setMTUEdgeRenderTypeLine", icon: "Spline" },
+              { type: "item", id: "setMTUEdgeRenderTypeConvex", icon: "SquareRoundCorner" },
+              { type: "item", id: "setMTUEdgeRenderTypeCircle", icon: "Circle" },
+              { type: "separator", id: "mtu-edge-render-type-sep" },
+              { type: "item", id: "switchMTUEdgeRenderType", icon: "RefreshCcw" },
+            ],
+          },
           { type: "item", id: "resetMTUEdgeEndpointLocations", icon: "AlignCenterHorizontal" },
           {
             type: "sub",

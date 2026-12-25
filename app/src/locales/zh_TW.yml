@@ -189,6 +189,8 @@ contextMenu:
     removeNodes: "將節點移出{{type}}"
     toggleExclusion: "切換{{type}}排除狀態"
     switchRenderType: "切換{{type}}渲染形態"
+    renderTypeMenu: "渲染形態：{{type}}"
+    cycleRenderType: 循環切換渲染形態
     resetEndpoint: "重置{{type}}端點位置到中心"
     arrowMenu: "切換{{type}}箭頭"
     convertToDirected: "將{{type}}轉換為有向邊"
@@ -1652,6 +1654,15 @@ keyBinds:
       會將選中的節點從已有的多端連線中移出
       多端連線至少需要保留兩個成員節點
       也可以在多端連線和節點同時選中時通過右鍵菜單執行
+  setMTUEdgeRenderTypeLine:
+    title: 切換為多段線形態
+    description: 將選中的多端連線渲染形態設置為多段線
+  setMTUEdgeRenderTypeConvex:
+    title: 切換為凸包形態
+    description: 將選中的多端連線渲染形態設置為凸包
+  setMTUEdgeRenderTypeCircle:
+    title: 切換為圓形框選形態
+    description: 將選中的多端連線渲染形態設置為圓形框選
   packEntityToSection:
     title: 將選中的實體打包到分組框中
     description: |

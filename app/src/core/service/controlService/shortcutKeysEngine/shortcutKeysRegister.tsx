@@ -112,6 +112,7 @@ import {
   ChevronsDown,
   ChevronsRightLeft,
   ChevronsUp,
+  Circle,
   CircleAlert,
   CircleCheck,
   CircleDot,
@@ -2975,6 +2976,42 @@ export const allKeyBinds: KeyBindItem[] = [
         edge.arrow = "none";
       }
       project!.historyManager.recordStep();
+    },
+  },
+  {
+    id: "setMTUEdgeRenderTypeLine",
+    defaultKey: "",
+    icon: Spline,
+    when: whenHasSelectedMTUEdges,
+    onPress: (project) => {
+      if (project!.stageManager.setSelectedMTUEdgeRenderType("line") > 0) {
+        project!.stageManager.updateReferences();
+        project!.historyManager.recordStep();
+      }
+    },
+  },
+  {
+    id: "setMTUEdgeRenderTypeConvex",
+    defaultKey: "",
+    icon: SquareRoundCorner,
+    when: whenHasSelectedMTUEdges,
+    onPress: (project) => {
+      if (project!.stageManager.setSelectedMTUEdgeRenderType("convex") > 0) {
+        project!.stageManager.updateReferences();
+        project!.historyManager.recordStep();
+      }
+    },
+  },
+  {
+    id: "setMTUEdgeRenderTypeCircle",
+    defaultKey: "",
+    icon: Circle,
+    when: whenHasSelectedMTUEdges,
+    onPress: (project) => {
+      if (project!.stageManager.setSelectedMTUEdgeRenderType("circle") > 0) {
+        project!.stageManager.updateReferences();
+        project!.historyManager.recordStep();
+      }
     },
   },
   {
