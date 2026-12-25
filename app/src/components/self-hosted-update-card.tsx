@@ -82,7 +82,11 @@ export function SelfHostedUpdateNotice({
               latest: release.version,
             })}
             {release.publishedAt
-              ? ` · ${t("selfHostedUpdate.publishedAt", { time: new Date(release.publishedAt).toLocaleString() })}`
+              ? ` · ${t("selfHostedUpdate.publishedAt", {
+                  time: new Date(release.publishedAt).toLocaleString(),
+                  // i18next 默认转义会把日期里的 / 变成 &#x2F;，React 已负责文本转义
+                  interpolation: { escapeValue: false },
+                })}`
               : ""}
           </p>
           {release.notes ? (
