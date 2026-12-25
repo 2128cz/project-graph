@@ -188,7 +188,7 @@ export default function MyContextMenuContent() {
       return p.stageManager.getSelectedStageObjects().some((obj) => "color" in obj);
     }
     if (it.type === "group" || it.type === "sub") {
-      return (it.children || []).some(isConfigVisible);
+      return (it.children || []).some((child) => child.type !== "separator" && isConfigVisible(child));
     }
     return checkVisible(it.id);
   };
@@ -428,19 +428,32 @@ export default function MyContextMenuContent() {
       );
     };
 
-    for (let index = 0; index < items.length; index++) {
-      const item = items[index];
+    const visibleItems: ContextMenuConfigItem[] = [];
+    let pendingSeparator: ContextMenuConfigItem | null = null;
+    for (const item of items) {
       if (!isConfigVisible(item)) continue;
+      if (item.type === "separator") {
+        if (visibleItems.length > 0) pendingSeparator = item;
+        continue;
+      }
+      if (pendingSeparator) {
+        visibleItems.push(pendingSeparator);
+        pendingSeparator = null;
+      }
+      visibleItems.push(item);
+    }
+
+    for (let index = 0; index < visibleItems.length; index++) {
+      const item = visibleItems[index];
 
       if (item.type === "group" && item.layout === "grid") {
         const gridGroups = [item];
         while (
-          index + 1 < items.length &&
-          isConfigVisible(items[index + 1]) &&
-          items[index + 1].type === "group" &&
-          items[index + 1].layout === "grid"
+          index + 1 < visibleItems.length &&
+          visibleItems[index + 1].type === "group" &&
+          visibleItems[index + 1].layout === "grid"
         ) {
-          gridGroups.push(items[index + 1]);
+          gridGroups.push(visibleItems[index + 1]);
           index++;
         }
 
