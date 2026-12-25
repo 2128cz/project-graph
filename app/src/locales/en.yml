@@ -1859,6 +1859,9 @@ keyBinds:
   createTwinTextNode:
     title: Create Twin Text Node
     description: Create twin nodes for all selected text nodes. New nodes will sync content with original nodes. Press Shift+Y to trigger.
+  mergeTwinTextNodes:
+    title: Merge as Twin Nodes
+    description: Check whether the selected text nodes (at least two) have identical text content. If so, merge them into one twin node group so editing any node updates the others.
   checkoutProtectPrivacy:
     title: Enter/Exit Privacy Protection Mode
     description: |

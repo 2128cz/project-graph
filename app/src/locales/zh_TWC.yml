@@ -2466,6 +2466,9 @@ keyBinds:
   createTwinTextNode:
     title: 建立孿生節點
     description: 為所有選取的文字節點分別建立孿生節點，新節點與原節點內容同步，按 Shift+Y 觸發
+  mergeTwinTextNodes:
+    title: 合併為孿生節點
+    description: 檢查選取的至少兩個文字節點內容是否完全一致，若一致則將它們合併為同一個孿生節點組，之後修改其中任意一個節點的內容都會同步到其他節點
   reverseImageColors:
     title: 反轉圖片顏色
     description: 反轉選取圖片的顏色（將白色背景變為黑色，反之亦然）

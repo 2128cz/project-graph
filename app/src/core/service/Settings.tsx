@@ -379,6 +379,7 @@ export const settingsSchema = z.object({
           { type: "item", id: "toggleCheckmarkOnTextNodes", label: "标记完成" },
           { type: "item", id: "toggleCheckErrorOnTextNodes", label: "标记错误" },
           { type: "item", id: "createTwinTextNode", label: "创建孪生节点" },
+          { type: "item", id: "mergeTwinTextNodes", label: "合并为孪生节点" },
           { type: "separator", id: "menuTextNode-sep-2" },
           { type: "item", id: "openTextNodeByContentExternal", label: "将内容视为路径或链接打开" },
         ],

@@ -2505,6 +2505,9 @@ keyBinds:
   createTwinTextNode:
     title: Buat Node Teks Kembar
     description: Buat node kembar untuk semua node teks yang dipilih. Node baru akan menyinkronkan konten dengan node asli. Tekan Shift+Y untuk memicu.
+  mergeTwinTextNodes:
+    title: Gabungkan sebagai Node Kembar
+    description: Periksa apakah node teks yang dipilih (setidaknya dua) memiliki isi teks yang sama persis. Jika sama, gabungkan menjadi satu grup node kembar sehingga mengubah salah satu node akan menyinkronkan node lainnya.
   reverseImageColors:
     title: Balikkan Warna Gambar
     description: Balikkan warna gambar yang dipilih (ubah latar belakang putih menjadi hitam, atau sebaliknya)
