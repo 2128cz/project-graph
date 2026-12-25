@@ -1147,7 +1147,8 @@ const mergedContextMenuConfig = mergeGlobalMenuConfig(
 // 若缺少，说明是旧配置，直接重置为默认值以保证分类和顺序正确
 const contextMenuNeedsReset =
   !hasMenuId(savedSettings.contextMenuConfig as GlobalMenuNode[], "menuTextNode") ||
-  !hasMenuId(savedSettings.contextMenuConfig as GlobalMenuNode[], "menuExport");
+  !hasMenuId(savedSettings.contextMenuConfig as GlobalMenuNode[], "menuExport") ||
+  !hasMenuId(savedSettings.contextMenuConfig as GlobalMenuNode[], "mtu-edge-render-type");
 const finalContextMenuConfig = contextMenuNeedsReset
   ? (defaultSettings.contextMenuConfig as GlobalMenuNode[])
   : mergedContextMenuConfig;
