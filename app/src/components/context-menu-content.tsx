@@ -174,10 +174,13 @@ export default function MyContextMenuContent() {
     }
   }
 
+  const getMenuKeyBind = (itemId: string) =>
+    KeyBindsUI.getUIKeyBind(itemId) ?? allKeyBinds.find((k) => k.id === itemId);
+
   const checkVisible = (itemId: string) => {
-    const kb = allKeyBinds.find((k) => k.id === itemId);
-    if (kb && kb.when(p) === false) return false;
-    return true;
+    const kb = getMenuKeyBind(itemId);
+    if (!kb) return false;
+    return kb.when(p) !== false;
   };
 
   const isConfigVisible = (it: ContextMenuConfigItem): boolean => {
@@ -197,8 +200,7 @@ export default function MyContextMenuContent() {
     if (!isConfigVisible(it)) return null;
     if (it.type === "separator") return <div key={it.id} />;
 
-    const uiKb = KeyBindsUI.getUIKeyBind(it.id);
-    const keyBind = uiKb ?? allKeyBinds.find((k) => k.id === it.id);
+    const keyBind = getMenuKeyBind(it.id);
 
     return (
       <KeyTooltip key={`tooltip-${it.id}`} keyId={it.id}>
@@ -366,8 +368,8 @@ export default function MyContextMenuContent() {
 
     // Standard item
     if (!checkVisible(itemConfig.id)) return null;
+    const keyBind = getMenuKeyBind(itemConfig.id);
     const uiKb = KeyBindsUI.getUIKeyBind(itemConfig.id);
-    const keyBind = uiKb ?? allKeyBinds.find((k) => k.id === itemConfig.id);
     const action = keyBind?.onPress;
     const release = keyBind?.onRelease;
     const isContinuous = keyBind?.isContinuous;
