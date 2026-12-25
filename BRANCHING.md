@@ -56,26 +56,26 @@ git merge --ff-only graphif/master
 
 ## 当前功能分支清单
 
-| 分支                                 | 内容                                                                                                              | 依赖/合并顺序                                                      |
-| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| `fix/section-associations`           | 修复打开含分组框文件时的 `getAssociations` 报错                                                                   | 基于 `master`                                                      |
-| `fix/active-resource-page-sync`      | 打开或切换工程时同步活动资源页                                                                                    | 基于 `master`                                                      |
-| `fix/project-ownership-recent-files` | 修正项目所有权文案命名空间并校验失效最近文件                                                                      | 基于 `master`                                                      |
-| `fix/project-upgrader-nested-models` | 补齐旧工程升级的嵌套模型与多目标连线转换                                                                          | 基于 `master`                                                      |
-| `fix/windows-ownership-test`         | 修复 Windows 下所有权哈希测试断言                                                                                 | 基于 `master`                                                      |
-| `chore/eslint-config-fixes`          | 修复 ESLint 配置与既有格式问题                                                                                    | 基于 `master`                                                      |
-| `fix/cli-windows-tests`              | 修复 Windows 下 CLI 测试跳过、环境与启动问题                                                                      | 基于 `master`                                                      |
-| `fix/drag-collision`                 | 多选刚性移动、路径扫描碰撞与屏幕空间拖拽位移修正                                                                  | 基于 `master`                                                      |
-| `feat/self-hosted-server`            | 账户页支持配置自建服务器、内置注册登录并使用系统凭据库持久化会话                                                  | 基于 `master`                                                      |
-| `feat/self-hosted-update`            | 欢迎窗与关于页展示登录的自建服务器客户端更新及下载入口                                                            | **基于 `feat/self-hosted-server`**，需先合并该分支                 |
-| `feat/collaboration`                 | 协作面板/服务、离线合并与冲突处理、元素锁、实时预览与视口同步、本地自动保存、只读保护、附件完整性、保存队列及文案 | 基于 `master`                                                      |
-| `fix/collab-undo-baseline`           | 加入协作时清空本地历史，初始同步操作不进入可撤销栈                                                                | 基于 `feat/collaboration`                                          |
-| `feat/desktop-mcp`                   | 桌面端 MCP 服务、工具桥接、布局引擎可读性与设置界面                                                               | 基于 `master`                                                      |
-| `feat/keybind-hint`                  | 扩展快捷键提示的显示上下文与排序                                                                                  | 基于 `master`                                                      |
-| `feat/canvas-assistant`              | 画布助手 CLI 接口与协作操作 skill、助手笔迹显示修正                                                               | **基于 `feat/collaboration`**，需先合并或上游化协作分支            |
-| `feat/mtu-edge-exclusion`            | 支持多端连线排除节点并生成凹包边界，以及右键菜单与快捷键                                                          | 基于 `master`                                                      |
-| `feat/mtu-edge-add-nodes`            | 支持将选中节点快速加入已有凸包                                                                                    | 基于 `master`                                                      |
-| `fix/mtu-edge-delete-menu`           | 删除节点时保留未选中的多端连线，多端连线右键菜单分类与动态名称                                                    | 基于 `feat/mtu-edge-exclusion`（已合并 `feat/mtu-edge-add-nodes`） |
+| 分支                                 | 内容                                                                                                              | 依赖/合并顺序                                                                          |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `fix/section-associations`           | 修复打开含分组框文件时的 `getAssociations` 报错                                                                   | 基于 `master`                                                                          |
+| `fix/active-resource-page-sync`      | 打开或切换工程时同步活动资源页                                                                                    | 基于 `master`                                                                          |
+| `fix/project-ownership-recent-files` | 修正项目所有权文案命名空间并校验失效最近文件                                                                      | 基于 `master`                                                                          |
+| `fix/project-upgrader-nested-models` | 补齐旧工程升级的嵌套模型与多目标连线转换                                                                          | 基于 `master`                                                                          |
+| `fix/windows-ownership-test`         | 修复 Windows 下所有权哈希测试断言                                                                                 | 基于 `master`                                                                          |
+| `chore/eslint-config-fixes`          | 修复 ESLint 配置与既有格式问题                                                                                    | 基于 `master`                                                                          |
+| `fix/cli-windows-tests`              | 修复 Windows 下 CLI 测试跳过、环境与启动问题                                                                      | 基于 `master`                                                                          |
+| `fix/drag-collision`                 | 多选刚性移动、路径扫描碰撞与屏幕空间拖拽位移修正                                                                  | 基于 `master`                                                                          |
+| `feat/self-hosted-server`            | 账户页支持配置自建服务器、内置注册登录并使用系统凭据库持久化会话                                                  | 基于 `master`                                                                          |
+| `feat/self-hosted-update`            | 欢迎窗与关于页展示登录的自建服务器客户端更新及下载入口                                                            | **基于 `feat/self-hosted-server`**，需先合并该分支                                     |
+| `feat/collaboration`                 | 协作面板/服务、离线合并与冲突处理、元素锁、实时预览与视口同步、本地自动保存、只读保护、附件完整性、保存队列及文案 | 基于 `master`                                                                          |
+| `fix/collab-undo-baseline`           | 加入协作时清空本地历史，初始同步操作不进入可撤销栈                                                                | 基于 `feat/collaboration`                                                              |
+| `feat/desktop-mcp`                   | 桌面端 MCP 服务、工具桥接、布局引擎可读性与设置界面                                                               | 基于 `master`                                                                          |
+| `feat/keybind-hint`                  | 扩展快捷键提示的显示上下文与排序                                                                                  | 基于 `master`                                                                          |
+| `feat/canvas-assistant`              | 画布助手 CLI 接口与协作操作 skill、助手笔迹显示修正                                                               | **基于 `feat/collaboration`**，需先合并或上游化协作分支                                |
+| `feat/mtu-edge-exclusion`            | 支持多端连线排除节点并生成凹包边界，以及右键菜单与快捷键                                                          | 基于 `master`                                                                          |
+| `feat/mtu-edge-add-nodes`            | 支持将选中节点快速加入已有凸包                                                                                    | 基于 `master`                                                                          |
+| `fix/mtu-edge-delete-menu`           | 删除节点时保留未选中的多端连线，多端连线右键菜单分类与动态名称、加入/移出节点与渲染形态二级菜单                   | 基于 `feat/mtu-edge-exclusion`（已合并 `feat/mtu-edge-add-nodes`），已合入 `lrss3-dev` |
 
 说明：
 
