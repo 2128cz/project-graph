@@ -199,6 +199,97 @@ describe("StageManager.addSelectedEntitiesToMTUEdge", () => {
     expect(manager.addSelectedEntitiesToMTUEdge()).toBe(0);
     expect(edge.associationList).toHaveLength(3);
   });
+
+  it("skips excluded entities so they stay excluded", () => {
+    const a = textNode("a", 0, 0);
+    const b = textNode("b", 100, 0);
+    const c = textNode("c", 50, 50);
+    const edge = new MultiTargetUndirectedEdge({} as never, {
+      associationList: [a, b],
+      excludedAssociationList: [c],
+      padding: 10,
+    });
+    a.isSelected = false;
+    b.isSelected = false;
+    c.isSelected = true;
+    edge.isSelected = true;
+    const manager = createStageManager([a, b, c, edge]);
+
+    expect(manager.addSelectedEntitiesToMTUEdge()).toBe(0);
+    expect(edge.associationList.map((node) => node.uuid)).toEqual(["a", "b"]);
+    expect(edge.excludedAssociationList.map((node) => node.uuid)).toEqual(["c"]);
+  });
+});
+
+describe("StageManager.removeSelectedEntitiesFromMTUEdge", () => {
+  it("removes selected members and keeps rectRates in sync", () => {
+    const a = textNode("a", 0, 0);
+    const b = textNode("b", 100, 0);
+    const c = textNode("c", 50, 50);
+    const edge = new MultiTargetUndirectedEdge({} as never, { associationList: [a, b, c], padding: 10 });
+    a.isSelected = true;
+    b.isSelected = false;
+    c.isSelected = false;
+    edge.isSelected = true;
+    const manager = createStageManager([a, b, c, edge]);
+
+    expect(manager.removeSelectedEntitiesFromMTUEdge()).toEqual({ removedCount: 1, blockedByMinMembers: false });
+    expect(edge.associationList.map((node) => node.uuid)).toEqual(["b", "c"]);
+    expect(edge.rectRates).toHaveLength(2);
+  });
+
+  it("blocks member removal when fewer than two members would remain", () => {
+    const a = textNode("a", 0, 0);
+    const b = textNode("b", 100, 0);
+    const edge = new MultiTargetUndirectedEdge({} as never, { associationList: [a, b], padding: 10 });
+    a.isSelected = true;
+    b.isSelected = false;
+    edge.isSelected = true;
+    const manager = createStageManager([a, b, edge]);
+
+    expect(manager.removeSelectedEntitiesFromMTUEdge()).toEqual({ removedCount: 0, blockedByMinMembers: true });
+    expect(edge.associationList.map((node) => node.uuid)).toEqual(["a", "b"]);
+    expect(edge.rectRates).toHaveLength(2);
+  });
+
+  it("removes excluded nodes without changing members", () => {
+    const a = textNode("a", 0, 0);
+    const b = textNode("b", 100, 0);
+    const c = textNode("c", 50, 50);
+    const edge = new MultiTargetUndirectedEdge({} as never, {
+      associationList: [a, b],
+      excludedAssociationList: [c],
+      padding: 10,
+    });
+    a.isSelected = false;
+    b.isSelected = false;
+    c.isSelected = true;
+    edge.isSelected = true;
+    const manager = createStageManager([a, b, c, edge]);
+
+    expect(manager.removeSelectedEntitiesFromMTUEdge()).toEqual({ removedCount: 1, blockedByMinMembers: false });
+    expect(edge.associationList.map((node) => node.uuid)).toEqual(["a", "b"]);
+    expect(edge.excludedAssociationList).toEqual([]);
+  });
+});
+
+describe("StageManager.setSelectedMTUEdgeRenderType", () => {
+  it("sets the render type for selected multi-target edges once", () => {
+    const a = textNode("a", 0, 0);
+    const b = textNode("b", 100, 0);
+    const selectedEdge = new MultiTargetUndirectedEdge({} as never, { associationList: [a, b], padding: 10 });
+    const unselectedEdge = new MultiTargetUndirectedEdge({} as never, { associationList: [a, b], padding: 10 });
+    selectedEdge.isSelected = true;
+    unselectedEdge.isSelected = false;
+    const manager = createStageManager([a, b, selectedEdge, unselectedEdge]);
+
+    expect(manager.setSelectedMTUEdgeRenderType("convex")).toBe(1);
+    expect(selectedEdge.renderType).toBe("convex");
+    expect(unselectedEdge.renderType).toBe("line");
+    expect(manager.setSelectedMTUEdgeRenderType("convex")).toBe(0);
+    expect(manager.setSelectedMTUEdgeRenderType("circle")).toBe(1);
+    expect(selectedEdge.renderType).toBe("circle");
+  });
 });
 
 describe("DeleteManager multi-target edge cleanup", () => {

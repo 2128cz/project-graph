@@ -11,7 +11,14 @@ import { ArcEdge } from "@/core/stage/stageObject/association/ArcEdge";
 import { CubicCatmullRomSplineEdge } from "@/core/stage/stageObject/association/CubicCatmullRomSplineEdge";
 import { Edge } from "@/core/stage/stageObject/association/Edge";
 import { LineEdge } from "@/core/stage/stageObject/association/LineEdge";
-import { MultiTargetUndirectedEdge } from "@/core/stage/stageObject/association/MutiTargetUndirectedEdge";
+import {
+  MultiTargetUndirectedEdge,
+  type MultiTargetUndirectedEdgeRenderType,
+} from "@/core/stage/stageObject/association/MutiTargetUndirectedEdge";
+import {
+  getRemovableEntitiesFromMTUEdge,
+  isEntityInMTUEdgeExcluded,
+} from "@/core/stage/stageObject/association/mtuEdgeSelection";
 import { ConnectPoint } from "@/core/stage/stageObject/entity/ConnectPoint";
 import { ImageNode } from "@/core/stage/stageObject/entity/ImageNode";
 import { LatexNode } from "@/core/stage/stageObject/entity/LatexNode";
@@ -1141,12 +1148,61 @@ export class StageManager {
     let addedCount = 0;
     for (const edge of selectedMTUEdges) {
       for (const node of selectedNodes) {
+        if (isEntityInMTUEdgeExcluded(edge, node)) continue;
         if (edge.addAssociation(node)) {
           addedCount++;
         }
       }
     }
     return addedCount;
+  }
+
+  /**
+   * 将选中的可连接实体移出选中的多端连线
+   * 移除成员后至少保留两个成员，排除列表中的节点可直接移出
+   */
+  removeSelectedEntitiesFromMTUEdge(): { removedCount: number; blockedByMinMembers: boolean } {
+    const selectedMTUEdges = this.getSelectedAssociations().filter(
+      (association): association is MultiTargetUndirectedEdge => association instanceof MultiTargetUndirectedEdge,
+    );
+    const selectedNodes = this.getSelectedEntities().filter(
+      (entity): entity is ConnectableEntity => entity instanceof ConnectableEntity,
+    );
+    let removedCount = 0;
+    let blockedByMinMembers = false;
+    for (const edge of selectedMTUEdges) {
+      const { memberEntities, excludedEntities, blockedMemberCount } = getRemovableEntitiesFromMTUEdge(
+        edge,
+        selectedNodes,
+      );
+      if (blockedMemberCount > 0) {
+        blockedByMinMembers = true;
+      }
+      for (const entity of [...excludedEntities, ...memberEntities]) {
+        if (edge.removeAssociation(entity)) {
+          removedCount++;
+        }
+      }
+    }
+    return { removedCount, blockedByMinMembers };
+  }
+
+  /**
+   * 统一设置选中多端连线的渲染形态
+   * @returns 实际发生变化的连线数量
+   */
+  setSelectedMTUEdgeRenderType(renderType: MultiTargetUndirectedEdgeRenderType): number {
+    const selectedMTUEdges = this.getSelectedAssociations().filter(
+      (association): association is MultiTargetUndirectedEdge => association instanceof MultiTargetUndirectedEdge,
+    );
+    let changedCount = 0;
+    for (const edge of selectedMTUEdges) {
+      if (edge.renderType !== renderType) {
+        edge.renderType = renderType;
+        changedCount++;
+      }
+    }
+    return changedCount;
   }
 
   addSelectedCREdgeControlPoint() {
