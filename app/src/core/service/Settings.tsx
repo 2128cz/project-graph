@@ -569,6 +569,7 @@ export const settingsSchema = z.object({
           { type: "item", id: "createMTUEdgeConvex", icon: "SquareRoundCorner" },
           { type: "separator", id: "mtu-edge-membership-sep" },
           { type: "item", id: "addEntitiesToMTUEdge", icon: "Plus" },
+          { type: "item", id: "removeEntitiesFromMTUEdge", icon: "CircleMinus" },
           { type: "item", id: "toggleMTUEdgeExclusion", icon: "Ban" },
           { type: "separator", id: "mtu-edge-style-sep" },
           { type: "item", id: "switchMTUEdgeRenderType", icon: "RefreshCcw" },

@@ -186,6 +186,7 @@ contextMenu:
     typeLine: 多段线
     typeCircle: 圆形框选
     addNodes: "将节点加入{{type}}"
+    removeNodes: "将节点移出{{type}}"
     toggleExclusion: "切换{{type}}排除状态"
     switchRenderType: "切换{{type}}渲染形态"
     resetEndpoint: "重置{{type}}端点位置到中心"
@@ -1643,6 +1644,13 @@ keyBinds:
     description: |
       选中一个多端连线（凸包、放射线或圆形）以及若干节点后按下
       会将选中的节点追加到已有的多端连线中
+      也可以在多端连线和节点同时选中时通过右键菜单执行
+  removeEntitiesFromMTUEdge:
+    title: 将选中节点移出多端连线
+    description: |
+      选中一个多端连线（凸包、放射线或圆形）以及若干节点后按下
+      会将选中的节点从已有的多端连线中移出
+      多端连线至少需要保留两个成员节点
       也可以在多端连线和节点同时选中时通过右键菜单执行
   packEntityToSection:
     title: 将选中的实体打包到分组框中

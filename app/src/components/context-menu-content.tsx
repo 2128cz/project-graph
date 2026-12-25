@@ -157,6 +157,8 @@ export default function MyContextMenuContent() {
         return t("mtuEdge.arrowMenu", { type: mtuTypeName });
       case "addEntitiesToMTUEdge":
         return t("mtuEdge.addNodes", { type: mtuTypeName });
+      case "removeEntitiesFromMTUEdge":
+        return t("mtuEdge.removeNodes", { type: mtuTypeName });
       case "toggleMTUEdgeExclusion":
         return t("mtuEdge.toggleExclusion", { type: mtuTypeName });
       case "switchMTUEdgeRenderType":

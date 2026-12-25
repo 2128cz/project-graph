@@ -223,6 +223,7 @@ contextMenu:
     typeLine: 多段線
     typeCircle: 圓形框選
     addNodes: "將節點加入{{type}}"
+    removeNodes: "將節點移出{{type}}"
     toggleExclusion: "切換{{type}}排除狀態"
     switchRenderType: "切換{{type}}渲染形態"
     resetEndpoint: "重設{{type}}端點位置到中心"
@@ -1878,6 +1879,13 @@ keyBinds:
     description: |
       選取一個多端連線（凸包、放射線或圓形）以及若干節點後按下
       會將選取的節點追加到已有的多端連線中
+      也可以在多端連線和節點同時選取時透過右鍵選單執行
+  removeEntitiesFromMTUEdge:
+    title: 將選取節點移出多端連線
+    description: |
+      選取一個多端連線（凸包、放射線或圓形）以及若干節點後按下
+      會將選取的節點從已有的多端連線中移出
+      多端連線至少需要保留兩個成員節點
       也可以在多端連線和節點同時選取時透過右鍵選單執行
   packEntityToSection:
     title: 將選取的實體打包到分组框中

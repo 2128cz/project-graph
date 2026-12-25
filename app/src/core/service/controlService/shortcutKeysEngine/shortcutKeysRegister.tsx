@@ -11,6 +11,10 @@ import { ConnectableEntity } from "@/core/stage/stageObject/abstract/Connectable
 import { Entity } from "@/core/stage/stageObject/abstract/StageEntity";
 import { LineEdge } from "@/core/stage/stageObject/association/LineEdge";
 import { MultiTargetUndirectedEdge } from "@/core/stage/stageObject/association/MutiTargetUndirectedEdge";
+import {
+  canAddSelectedEntitiesToMTUEdge,
+  canRemoveSelectedEntitiesFromMTUEdge,
+} from "@/core/stage/stageObject/association/mtuEdgeSelection";
 import { ImageNode } from "@/core/stage/stageObject/entity/ImageNode";
 import { ReferenceBlockNode } from "@/core/stage/stageObject/entity/ReferenceBlockNode";
 import { Section } from "@/core/stage/stageObject/entity/Section";
@@ -335,6 +339,30 @@ const whenHasSelectedMTUEdges: KeyBindWhen = (project) =>
 const whenHasSelectedMTUEdgesAndConnectableEntities: KeyBindWhen = (project) =>
   whenHasSelectedMTUEdges(project) &&
   project!.stageManager.getSelectedEntities().some((entity) => entity instanceof ConnectableEntity);
+const whenCanAddSelectedEntitiesToMTUEdge: KeyBindWhen = (project) => {
+  if (!project) return false;
+  const selectedMTUEdges = project.stageManager
+    .getSelectedAssociations()
+    .filter(
+      (association): association is MultiTargetUndirectedEdge => association instanceof MultiTargetUndirectedEdge,
+    );
+  const selectedConnectableEntities = project.stageManager
+    .getSelectedEntities()
+    .filter((entity): entity is ConnectableEntity => entity instanceof ConnectableEntity);
+  return canAddSelectedEntitiesToMTUEdge(selectedMTUEdges, selectedConnectableEntities);
+};
+const whenCanRemoveSelectedEntitiesFromMTUEdge: KeyBindWhen = (project) => {
+  if (!project) return false;
+  const selectedMTUEdges = project.stageManager
+    .getSelectedAssociations()
+    .filter(
+      (association): association is MultiTargetUndirectedEdge => association instanceof MultiTargetUndirectedEdge,
+    );
+  const selectedConnectableEntities = project.stageManager
+    .getSelectedEntities()
+    .filter((entity): entity is ConnectableEntity => entity instanceof ConnectableEntity);
+  return canRemoveSelectedEntitiesFromMTUEdge(selectedMTUEdges, selectedConnectableEntities);
+};
 const whenHasSelectedColorableStageObjects: KeyBindWhen = (project) =>
   !!project && project.stageManager.getSelectedStageObjects().some((object) => "color" in object);
 const whenKeyboardOnlyOpenWithSelectedStageObjects: KeyBindWhen = (project) =>
@@ -906,7 +934,7 @@ export const allKeyBinds: KeyBindItem[] = [
     id: "addEntitiesToMTUEdge",
     defaultKey: "m t u a",
     icon: Plus,
-    when: whenHasSelectedMTUEdgesAndConnectableEntities,
+    when: whenCanAddSelectedEntitiesToMTUEdge,
     onPress: (project) => {
       const addedCount = project!.stageManager.addSelectedEntitiesToMTUEdge();
       if (addedCount > 0) {
@@ -914,6 +942,23 @@ export const allKeyBinds: KeyBindItem[] = [
         project!.historyManager.recordStep();
       } else {
         toast.error("没有可加入的新节点");
+      }
+    },
+  },
+  {
+    id: "removeEntitiesFromMTUEdge",
+    defaultKey: "m t u d",
+    icon: CircleMinus,
+    when: whenCanRemoveSelectedEntitiesFromMTUEdge,
+    onPress: (project) => {
+      const { removedCount, blockedByMinMembers } = project!.stageManager.removeSelectedEntitiesFromMTUEdge();
+      if (removedCount > 0) {
+        project!.stageManager.updateReferences();
+        project!.historyManager.recordStep();
+      } else if (blockedByMinMembers) {
+        toast.error("多端连线至少需要保留两个成员节点");
+      } else {
+        toast.error("没有可移出的节点");
       }
     },
   },
