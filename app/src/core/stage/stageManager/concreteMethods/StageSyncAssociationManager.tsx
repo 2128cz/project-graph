@@ -5,6 +5,7 @@ import { TextNode } from "@/core/stage/stageObject/entity/TextNode";
 import { SyncAssociation, SyncableKey } from "@/core/stage/stageObject/association/SyncAssociation";
 import { Vector } from "@graphif/data-structures";
 import { Rectangle } from "@graphif/shapes";
+import { toast } from "sonner";
 
 /**
  * 孪生同步关系管理器
@@ -33,6 +34,68 @@ export class StageSyncAssociationManager {
     for (const twin of createdTwins) {
       twin.isSelected = true;
     }
+  }
+
+  /**
+   * 将选中的内容完全一致的文本节点合并为同一个孪生组。
+   * 若节点已属于其他孪生组，则把这些组一起并入，避免破坏既有同步关系。
+   */
+  public mergeSelectedTextNodesIntoTwin(): void {
+    const selectedTextNodes = this.project.stageManager
+      .getSelectedEntities()
+      .filter((entity): entity is TextNode => entity instanceof TextNode);
+    if (selectedTextNodes.length < 2) {
+      toast.error("请至少选中两个文本节点");
+      return;
+    }
+    const [first, ...rest] = selectedTextNodes;
+    if (rest.some((node) => node.text !== first.text)) {
+      toast.error("选中的文本节点内容不一致，无法合并为孪生节点");
+      return;
+    }
+
+    const existingAssociations = new Set<SyncAssociation>();
+    for (const node of selectedTextNodes) {
+      for (const association of this.getSyncAssociationsByMember(node)) {
+        existingAssociations.add(association);
+      }
+    }
+    const memberSet = new Set<StageObject>(selectedTextNodes);
+    for (const association of existingAssociations) {
+      for (const member of association.associationList) {
+        memberSet.add(member);
+      }
+    }
+    const members = this.project.stage.filter((object) => memberSet.has(object));
+
+    const existing = [...existingAssociations];
+    if (
+      existing.length === 1 &&
+      existing[0].associationList.length === members.length &&
+      members.every((member) => existing[0].associationList.includes(member))
+    ) {
+      toast.message("选中的节点已经是孪生节点");
+      return;
+    }
+
+    const [primary, ...extraAssociations] = existing;
+    if (primary) {
+      primary.associationList = members;
+      primary.keys = ["text", "color", "details"];
+    } else {
+      this.project.stageManager.add(
+        new SyncAssociation(this.project, {
+          associationList: members,
+          keys: ["text", "color", "details"] as SyncableKey[],
+        }),
+      );
+    }
+    for (const association of extraAssociations) {
+      this.project.stageManager.delete(association);
+    }
+
+    this.project.historyManager.recordStep();
+    toast.success(`已将 ${members.length} 个节点合并为孪生节点`);
   }
 
   /**

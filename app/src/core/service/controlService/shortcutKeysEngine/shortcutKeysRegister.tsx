@@ -323,6 +323,8 @@ const whenHasMultipleSelectedConnectableEntities: KeyBindWhen = (project) =>
   project.stageManager.getSelectedEntities().filter((entity) => entity instanceof ConnectableEntity).length > 1;
 const whenHasSelectedTextNodes: KeyBindWhen = (project) =>
   !!project && project.stageManager.getSelectedEntities().some((entity) => entity instanceof TextNode);
+const whenHasMultipleSelectedTextNodes: KeyBindWhen = (project) =>
+  !!project && project.stageManager.getSelectedEntities().filter((entity) => entity instanceof TextNode).length > 1;
 const whenHasSelectedReferenceBlockNodes: KeyBindWhen = (project) =>
   !!project && project.stageManager.getSelectedEntities().some((entity) => entity instanceof ReferenceBlockNode);
 const whenHasSelectedSections: KeyBindWhen = (project) =>
@@ -3197,6 +3199,15 @@ export const allKeyBinds: KeyBindItem[] = [
     when: whenHasSelectedTextNodes,
     onPress: (project) => {
       project!.syncAssociationManager.createTwinsFromSelectedEntities();
+    },
+  },
+  {
+    id: "mergeTwinTextNodes",
+    defaultKey: "",
+    icon: Link,
+    when: whenHasMultipleSelectedTextNodes,
+    onPress: (project) => {
+      project!.syncAssociationManager.mergeSelectedTextNodesIntoTwin();
     },
   },
   {

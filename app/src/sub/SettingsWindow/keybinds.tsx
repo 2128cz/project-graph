@@ -742,6 +742,7 @@ export const shortcutKeysGroups: ShortcutKeysGroup[] = [
       "mergeTextNodes",
       "swapTextAndDetails",
       "createTwinTextNode",
+      "mergeTwinTextNodes",
       "decreaseFontSize",
       "increaseFontSize",
       "adjustSelectedTextNodeWidthMin",

@@ -2281,6 +2281,10 @@ keyBinds:
     description: |
       为所有选中的文本节点分别创建孪生节点，新节点与原节点内容同步，按 Shift+Y 触发
       默认快捷键说明：Y 形状像一个分叉，象征一个节点分裂成两个孪生节点
+  mergeTwinTextNodes:
+    title: 合并为孪生节点
+    description: |
+      检查选中的至少两个文本节点内容是否完全一致，若一致则将它们合并为同一个孪生节点组，之后修改其中任意一个节点的内容都会同步到其他节点
   reverseImageColors:
     title: 反转图片颜色
     description: 反转选中图片的颜色（将白色背景变为黑色，反之亦然）
